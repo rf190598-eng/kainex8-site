@@ -167,8 +167,17 @@ const screen=a=>a.custom?SCREENS[a.custom]():gen(a);
 document.querySelectorAll('[data-screen]').forEach(el=>el.outerHTML=SCREENS[el.dataset.screen]());
 
 /* ---------- cards ---------- */
-const card=a=>`<a class="app" href="#app-${a.id}" data-g="${a.g}"><div class="top"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s}</div></div></div><p>${a.d}</p><div class="more"><span>Ver o app</span>${a.badge?`<span class="badge">${a.badge}</span>`:''}</div></a>`;
-document.getElementById('homeGrid').innerHTML=apps.map(card).join('');
+const card=a=>`<a class="app tilt" href="#app-${a.id}" data-g="${a.g}" style="--c:${a.c}"><div class="top"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s}</div></div></div><p>${a.d}</p><div class="more"><span>Ver o app</span>${a.badge?`<span class="badge">${a.badge}</span>`:''}</div></a>`;
+/* anel 3D, faixa corrida, pilha de logos e etiquetas do Nexus (o movimento fica no fx.js) */
+const ring=document.getElementById('ring');
+if(ring)ring.innerHTML=apps.map((a,i)=>`<a class="rc" role="listitem" href="#app-${a.id}" data-i="${i}" style="--c:${a.c}"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s}</div></div><p>${a.d}</p><span class="go">Ver o app ${ic('grow',16)}</span></a>`).join('');
+const mq=document.getElementById('marquee');
+if(mq){const one=apps.map(a=>`<span>${a.n}<img src="/assets/img/k8-1.png" alt="" width="30" height="28"></span>`).join('')+`<span><em>Soluções em apps</em><img src="/assets/img/k8-1.png" alt="" width="30" height="28"></span>`;mq.innerHTML=one+one}
+const sl=document.getElementById('stackLogos');
+if(sl)sl.innerHTML=apps.map(a=>`<span style="background:linear-gradient(140deg,${a.c},${a.c2})" title="${a.n}">${a.l}</span>`).join('');
+const nt=document.getElementById('nexusTags');
+if(nt)nt.innerHTML=apps.map(a=>`<li><i style="background:${a.c};color:${a.c}"></i>${a.n}</li>`).join('');
+window.K8={apps};
 const ag=document.getElementById('appsGrid');ag.innerHTML=apps.map(card).join('');
 const cats=[['todos','Todos'],['negocios','Negócios'],['pessoas','Pessoas e família'],['fe','Fé e desenvolvimento']];
 const chips=document.getElementById('chips');
@@ -185,7 +194,7 @@ const steps=[
  ['shield','Testes e segurança','Todos os apps são testados e revisados pela nossa equipe de desenvolvedores sênior antes do lançamento.'],
  ['rocket','Lançamento','Publicação na web, na Play Store e na App Store, com a sua marca na frente.'],
  ['grow','Evolução','Se você quiser, o app continua evoluindo conforme o uso e o feedback dos seus clientes.']];
-document.getElementById('proc').innerHTML=steps.map(s=>`<div class="step"><div class="dot">${ic(s[0])}</div><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('');
+document.querySelectorAll('[data-proc]').forEach(el=>{el.innerHTML='<span class="trail" aria-hidden="true"><i></i></span>'+steps.map(s=>`<li><div class="dot" aria-hidden="true">${ic(s[0])}</div><div><h3>${s[1]}</h3><p>${s[2]}</p></div></li>`).join('')});
 const diffs=[
  ['talk','Tudo personalizado','Nada de pacote pronto. Cada projeto nasce de reuniões com o cliente e segue o jeito do seu negócio.'],
  ['bot','Inteligência artificial de verdade','Assistentes que conversam, orientam e trabalham pelo usuário, como a Vicky no Rito, a Mana na Mana e o Seu João no AGROINTEL.'],
@@ -232,20 +241,20 @@ const lavme=`<div class="proof"><div class="lv"><svg width="200" height="200" vi
  <div class="tx"><h3 style="font-size:24px">O Raio ajudou a Lav.me a escolher onde crescer</h3><p>A rede usa o Raio para comparar regiões, enxergar a concorrência e decidir com dados onde abrir as próximas unidades. O app nasceu desse trabalho e hoje atende qualquer segmento.</p></div></div>`;
 const appView=document.getElementById('v-app');
 function renderApp(a){
- appView.innerHTML=`<section class="band ahero" style="background:radial-gradient(800px 480px at 80% 40%,color-mix(in srgb,${a.c} 45%,transparent),transparent 65%),linear-gradient(180deg,var(--night),#0B1020)">
+ appView.innerHTML=`<section class="band ahero" style="background:radial-gradient(800px 520px at 78% 45%,color-mix(in srgb,${a.c} 40%,transparent),transparent 65%),radial-gradient(900px 500px at 10% 100%,rgba(29,78,216,.14),transparent 60%),var(--bg)">
   <div class="wrap"><div class="txt">
    <a class="back" href="#apps">${ic('list',18)} Todos os apps</a>
-   <div class="id"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h1>${a.n}</h1><div class="seg">${a.s}</div></div></div>
+   <div class="id"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h1 class="reveal-words">${a.n}</h1><div class="seg">${a.s}</div></div></div>
    <p class="lead" style="font-size:18px">${a.d}</p>
    <p class="for"><b>Para quem é:</b> ${a.p}</p>
    <div class="ctas"><a class="btn pri" href="#contato" data-want="${a.n}">Quero conhecer o ${a.n}</a></div>
    <p class="note">Tela ilustrativa.</p>
   </div>
-  <div class="stage" data-w="300" data-h="560" aria-hidden="true"><div class="rig" style="width:300px;height:560px"><div class="ph" style="left:25px;bottom:-30px"><div class="island"></div>${screen(a)}</div></div></div>
+  <div class="stage" data-w="300" data-h="560" aria-hidden="true"><div class="lift tilt-follow"><div class="rig" style="width:300px;height:560px"><div class="ph" style="left:25px;bottom:-30px"><div class="island"></div>${screen(a)}</div></div></div><div class="floor" style="background:radial-gradient(closest-side,color-mix(in srgb,${a.c} 55%,transparent),transparent)"></div></div>
  </div></section>
  <section class="band"><div class="wrap">
-  <h2>O que o ${a.n} faz</h2>
-  <div class="feats">${a.f.map(x=>`<div class="feat"><i style="background:${a.c}"></i><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div>
+  <h2 class="reveal-words">O que o ${a.n} faz</h2>
+  <div class="feats">${a.f.map(x=>`<div class="feat"><i style="background:${a.c};color:${a.c}"></i><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div>
   ${a.id==='raio'?lavme:''}
  </div></section>
  <section class="band" style="padding-top:0"><div class="wrap"><h3>Outros apps da Kainex8</h3>
@@ -272,7 +281,12 @@ function route(){
  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);
  tabs.forEach(t=>{if(t.dataset.tab===tab)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
  const at=tabs.find(t=>t.dataset.tab===tab);if(at){const nav=at.parentElement;nav.scrollTo({left:at.offsetLeft-(nav.clientWidth-at.offsetWidth)/2,behavior:'smooth'})}
- window.scrollTo(0,0);fit();
+ window.scrollTo(0,0);fit();movePill();
+ document.dispatchEvent(new CustomEvent('k8:view',{detail:{view}}));
 }
+/* indicador deslizante das abas */
+const tabsNav=document.querySelector('.tabs');const pill=document.createElement('span');pill.className='pill';pill.setAttribute('aria-hidden','true');tabsNav.prepend(pill);
+function movePill(){const at=tabs.find(t=>t.hasAttribute('aria-current'));if(!at){pill.style.opacity='0';return}pill.style.opacity='1';pill.style.width=at.offsetWidth+'px';pill.style.transform=`translateX(${at.offsetLeft}px)`}
+window.addEventListener('resize',movePill);document.fonts&&document.fonts.ready.then(movePill);
 window.addEventListener('hashchange',route);route();
 }

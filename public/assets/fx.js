@@ -1,0 +1,377 @@
+/* Kainex8 — efeitos (fx.js)
+   Tudo aqui é enfeite: se algo falhar, o site continua funcionando pelo site.js.
+   - Nexus 3D (three.js, só em telas >= 768px, com WebGL e sem "reduzir movimento")
+   - títulos revelados palavra por palavra, barra de progresso
+   - painéis que inclinam e acendem sob o mouse, botões magnéticos
+   - celulares que se levantam na rolagem, anel 3D de apps, caminho que se desenha
+   - faixa corrida que acelera com a rolagem, nome gigante do rodapé que se enche */
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const visibleView = () => document.querySelector('.view:not([hidden])');
+
+/* ---------- títulos palavra por palavra ---------- */
+let pendingWords = [];
+function checkWords(vh) {
+  if (!pendingWords.length) return;
+  pendingWords = pendingWords.filter(el => {
+    if (!el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width && r.top < vh * 0.94 && r.bottom > 0) { el.classList.add('on'); return false; }
+    return true;
+  });
+}
+function splitWords() {
+  $$('.reveal-words:not([data-split])').forEach(el => {
+    el.dataset.split = '1';
+    const words = el.textContent.trim().split(/\s+/);
+    el.setAttribute('aria-label', el.textContent.trim());
+    el.innerHTML = words.map((w, i) => `<span class="w" aria-hidden="true"><span style="--i:${i}">${w}</span></span>`).join(' ');
+    if (reduce) el.classList.add('on'); else pendingWords.push(el);
+  });
+}
+
+/* ---------- inclinação 3D + luz que segue o mouse ---------- */
+function bindTilt() {
+  if (!fine || reduce) return;
+  $$('.tilt:not([data-tilt])').forEach(el => {
+    el.dataset.tilt = '1';
+    const max = el.classList.contains('soft') ? 4 : 7;
+    let raf = 0;
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        el.style.transition = 'transform 120ms linear';
+        el.style.transform = `perspective(1100px) rotateX(${(0.5 - y) * max}deg) rotateY(${(x - 0.5) * max}deg) translateZ(0)`;
+        el.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      });
+    });
+    el.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(raf);
+      el.style.transition = '';
+      el.style.transform = '';
+    });
+  });
+}
+
+/* ---------- botões magnéticos ---------- */
+function bindMagnet() {
+  if (!fine || reduce) return;
+  $$('[data-magnet]:not([data-mg])').forEach(b => {
+    b.dataset.mg = '1';
+    b.addEventListener('pointermove', e => {
+      const r = b.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      b.style.transform = `translate(${dx * 0.18}px, ${dy * 0.28}px)`;
+    });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+}
+
+/* ---------- celular da página do app acompanha o mouse ---------- */
+let followEl = null, fx = 0, fy = 0, tfx = 0, tfy = 0;
+if (fine && !reduce) addEventListener('pointermove', e => {
+  tfx = e.clientX / innerWidth - 0.5; tfy = e.clientY / innerHeight - 0.5;
+}, { passive: true });
+
+/* ---------- anel 3D de apps ---------- */
+const ring = document.getElementById('ring');
+const ringStage = document.getElementById('ringStage');
+const ringNow = document.getElementById('ringNow');
+let ringAngle = 0, ringTarget = 0, ringAuto = !reduce, ringDrag = null, ringMoved = 0, ringHover = false, ringN = 0, ringR = 430;
+function layoutRing() {
+  if (!ring) return;
+  const cards = $$('.rc', ring); ringN = cards.length; if (!ringN) return;
+  const w = ring.offsetWidth;
+  ringR = Math.round((w / 2) / Math.tan(Math.PI / ringN) + 40);
+  cards.forEach((c, i) => { c.style.transform = `rotateY(${i * 360 / ringN}deg) translateZ(${ringR}px)`; });
+  ring.style.transformOrigin = `50% 50% ${-ringR}px`;
+}
+function ringFront() {
+  const step = 360 / ringN;
+  return ((Math.round(-ringAngle / step) % ringN) + ringN) % ringN;
+}
+function paintRing() {
+  if (!ring || !ringN) return;
+  ring.style.transform = `translateZ(${-ringR}px) rotateY(${ringAngle}deg)`;
+  const step = 360 / ringN;
+  $$('.rc', ring).forEach((c, i) => {
+    let d = ((i * step + ringAngle) % 360 + 360) % 360; if (d > 180) d -= 360;
+    const k = 1 - Math.min(1, Math.abs(d) / 150);
+    c.style.filter = `brightness(${(0.35 + 0.65 * k).toFixed(3)})`;
+    c.tabIndex = Math.abs(d) < step / 2 ? 0 : -1;
+  });
+  const f = ringFront(); const a = window.K8?.apps?.[f];
+  if (a && ringNow && ringNow.dataset.f !== String(f)) { ringNow.dataset.f = f; ringNow.textContent = a.n; }
+}
+function ringStep(dir) {
+  const step = 360 / ringN;
+  ringTarget = Math.round(ringTarget / step) * step - dir * step;
+  if (reduce) ringAngle = ringTarget;
+}
+if (ring) {
+  document.getElementById('ringPrev')?.addEventListener('click', () => { ringAuto = false; ringStep(-1); });
+  document.getElementById('ringNext')?.addEventListener('click', () => { ringAuto = false; ringStep(1); });
+  ringStage.addEventListener('pointerdown', e => {
+    ringDrag = { x: e.clientX, a: ringTarget }; ringMoved = 0; ringStage.classList.add('drag');
+  });
+  addEventListener('pointermove', e => {
+    if (!ringDrag) return;
+    const dx = e.clientX - ringDrag.x; ringMoved = Math.max(ringMoved, Math.abs(dx));
+    if (ringMoved > 6) { ringAuto = false; ringTarget = ringDrag.a + dx * 0.25; if (reduce) ringAngle = ringTarget; }
+  });
+  addEventListener('pointerup', () => {
+    if (!ringDrag) return; ringDrag = null; ringStage.classList.remove('drag');
+    const step = 360 / ringN; ringTarget = Math.round(ringTarget / step) * step;
+  });
+  ring.addEventListener('click', e => { if (ringMoved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+  ringStage.addEventListener('pointerenter', () => { ringHover = true; });
+  ringStage.addEventListener('pointerleave', () => { ringHover = false; });
+  ring.addEventListener('focusin', e => {
+    const c = e.target.closest('.rc'); if (!c) return; ringAuto = false;
+    const i = +c.dataset.i, step = 360 / ringN; ringTarget = -i * step; if (reduce) ringAngle = ringTarget;
+  });
+  ring.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); ringStep(1); focusFront(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); ringStep(-1); focusFront(); }
+  });
+}
+function focusFront() { setTimeout(() => { const f = ((Math.round(-ringTarget / (360 / ringN)) % ringN) + ringN) % ringN; $$('.rc', ring)[f]?.focus({ preventScroll: true }); }, 30); }
+
+/* ---------- laço de rolagem: tudo que depende da posição na página ---------- */
+const prog = document.getElementById('progress');
+const lift = document.getElementById('lift');
+const inside = document.getElementById('por-dentro');
+const insideItems = $$('#insideList li');
+const gFill = document.getElementById('gFill');
+const mq = document.getElementById('marquee');
+let lastY = scrollY, vel = 0, mqX = 0, inRing = false;
+
+function onFrame(t) {
+  const vh = innerHeight, y = scrollY;
+  vel = lerp(vel, y - lastY, 0.15); lastY = y;
+  const docH = document.documentElement.scrollHeight - vh;
+  if (prog) prog.style.transform = `scaleX(${docH > 0 ? clamp(y / docH, 0, 1) : 0})`;
+  const view = visibleView(); const home = view && view.id === 'v-inicio';
+  checkWords(vh);
+
+  if (home && inside && lift) {
+    const r = inside.getBoundingClientRect();
+    let p;
+    if (inside.offsetHeight > vh * 1.4) p = clamp(-r.top / (inside.offsetHeight - vh), 0, 1);
+    else p = clamp((vh - r.top) / (vh * 0.9), 0, 1);
+    const up = reduce ? 1 : clamp(p / 0.5, 0, 1);
+    const e = 1 - Math.pow(1 - up, 3);
+    lift.style.setProperty('--lay', `${lerp(68, 0, e).toFixed(2)}deg`);
+    lift.style.setProperty('--ly', `${lerp(120, 0, e).toFixed(1)}px`);
+    lift.style.setProperty('--lo', lerp(0.15, 1, clamp(up * 1.6, 0, 1)).toFixed(3));
+    const k = p < 0.45 ? 0 : p < 0.72 ? 1 : 2;
+    insideItems.forEach((li, i) => li.classList.toggle('on', i === k || reduce));
+  }
+
+  if (mq && home) {
+    const speed = reduce ? 0 : 0.6 + Math.min(14, Math.abs(vel) * 0.5);
+    mqX -= speed; const half = mq.scrollWidth / 2; if (half && -mqX > half) mqX += half;
+    mq.style.transform = `translate3d(${mqX.toFixed(1)}px,0,0)`;
+  }
+
+  if (ring && home && inRing) {
+    if (ringAuto && !ringHover && !ringDrag) ringTarget -= 0.06;
+    ringAngle = reduce ? ringTarget : lerp(ringAngle, ringTarget, 0.09);
+    paintRing();
+  }
+
+  $$('.path', view || document).forEach(pa => {
+    const r = pa.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+    const pp = clamp((vh * 0.62 - r.top) / r.height, 0, 1);
+    pa.style.setProperty('--pp', reduce ? 1 : pp.toFixed(3));
+    $$('li', pa).forEach(li => { const lr = li.getBoundingClientRect(); li.classList.toggle('on', reduce || lr.top + 24 < vh * 0.62); });
+  });
+
+  if (gFill) {
+    const r = gFill.getBoundingClientRect();
+    const f = reduce ? 1 : clamp((vh - r.top) / (r.height + vh * 0.35), 0, 1);
+    gFill.style.setProperty('--gf', f.toFixed(3));
+  }
+
+  if (followEl) {
+    fx = lerp(fx, tfx, 0.08); fy = lerp(fy, tfy, 0.08);
+    followEl.style.transform = `rotateY(${(fx * 16).toFixed(2)}deg) rotateX(${(-fy * 10).toFixed(2)}deg)`;
+  }
+  requestAnimationFrame(onFrame);
+}
+
+if (ringStage) new IntersectionObserver(es => { inRing = es[0].isIntersecting; }, { rootMargin: '100px' }).observe(ringStage);
+
+/* ---------- Nexus 3D ---------- */
+async function nexus() {
+  const box = document.querySelector('.nexus'); const canvas = document.getElementById('nexus');
+  if (!box || !canvas || reduce || innerWidth < 768) return;
+  try { const t = document.createElement('canvas'); if (!(t.getContext('webgl2') || t.getContext('webgl'))) return; } catch { return; }
+  let THREE;
+  try { THREE = await import('/vendor/three.module.min.js'); } catch { return; }
+  const apps = window.K8?.apps || [];
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(0, 0.4, 9);
+
+  const world = new THREE.Group(); scene.add(world);
+  const rig = new THREE.Group(); world.add(rig);
+
+  // textura de brilho feita no próprio navegador (sem imagem externa)
+  const glowTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.2, 'rgba(255,255,255,.55)'); gr.addColorStop(0.55, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const glow = (color, size, opacity = 1) => {
+    const m = new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending });
+    const s = new THREE.Sprite(m); s.scale.setScalar(size); return s;
+  };
+
+  // núcleo de cristal facetado
+  const core = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.05, 1),
+    new THREE.MeshStandardMaterial({ color: 0x1B3FCC, emissive: 0x061A70, emissiveIntensity: 0.55, metalness: 0.75, roughness: 0.22, flatShading: true, transparent: true, opacity: 0.94 })
+  );
+  rig.add(core);
+  const shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.62, 1)), new THREE.LineBasicMaterial({ color: 0x9DB6FF, transparent: true, opacity: 0.22 }));
+  rig.add(shell);
+  const shell2 = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(2.25, 0)), new THREE.LineBasicMaterial({ color: 0x4C7BFF, transparent: true, opacity: 0.16 }));
+  rig.add(shell2);
+  const coreGlow = glow(0x3D6BFF, 7.5, 0.55); rig.add(coreGlow);
+  const coreHot = glow(0xBFD0FF, 2.6, 0.5); rig.add(coreHot);
+
+  // órbitas inclinadas
+  const orbits = [
+    { r: 2.9, tilt: [1.25, 0, 0.35], speed: 0.16 },
+    { r: 3.6, tilt: [1.05, 0, -0.5], speed: -0.11 },
+    { r: 4.3, tilt: [1.4, 0, 0.1], speed: 0.08 }
+  ].map(o => {
+    const g = new THREE.Group(); g.rotation.set(...o.tilt); rig.add(g);
+    const pts = []; for (let i = 0; i <= 160; i++) { const a = i / 160 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * o.r, Math.sin(a) * o.r, 0)); }
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x6E8FFF, transparent: true, opacity: 0.14 })));
+    return { ...o, g };
+  });
+
+  // os 9 apps como luzes em órbita
+  const nodes = apps.map((a, i) => {
+    const o = orbits[i % 3]; const col = new THREE.Color(a.c);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 20), new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1.6) }));
+    const h = glow(col, 1.1, 0.95); m.add(h);
+    o.g.add(m);
+    return { a, m, o, phase: (i / apps.length) * Math.PI * 2 + i * 0.35 };
+  });
+
+  // fios de luz do núcleo até cada app
+  const linkPos = new Float32Array(nodes.length * 6);
+  const linkCol = new Float32Array(nodes.length * 6);
+  const linkGeo = new THREE.BufferGeometry();
+  linkGeo.setAttribute('position', new THREE.BufferAttribute(linkPos, 3));
+  linkGeo.setAttribute('color', new THREE.BufferAttribute(linkCol, 3));
+  nodes.forEach((n, i) => { const c = new THREE.Color(n.a.c); linkCol.set([0.35, 0.5, 1, c.r, c.g, c.b], i * 6); });
+  const links = new THREE.LineSegments(linkGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
+  rig.add(links);
+
+  // poeira estelar
+  const N = innerWidth > 1400 ? 1400 : 900; const sp = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const r = 3.5 + Math.random() * 9, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    sp.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.6, r * Math.sin(ph) * Math.sin(th)], i * 3);
+  }
+  const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.035, color: 0xA9BEFF, transparent: true, opacity: 0.75, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  world.add(stars);
+
+  // luzes
+  scene.add(new THREE.AmbientLight(0x223366, 0.8));
+  const key = new THREE.PointLight(0xA9C0FF, 90, 30); key.position.set(-4, 4, 5); scene.add(key);
+  const rim = new THREE.PointLight(0x6FE3FF, 70, 30); rim.position.set(4, -3, 2); scene.add(rim);
+  const mouseLight = new THREE.PointLight(0x9DB6FF, 35, 20); mouseLight.position.set(0, 0, 4); scene.add(mouseLight);
+
+  // etiquetas HTML presas às luzes
+  const tags = $$('#nexusTags li');
+
+  let textEdge = 0, W = 0, H = 0, mx = 0, my = 0, tmx = 0, tmy = 0, running = true, heroVisible = true;
+  const hero = document.querySelector('.hero');
+  function size() {
+    W = box.clientWidth; H = box.clientHeight; if (!W || !H) return;
+    renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+    const ht = document.querySelector('.hero-txt'); textEdge = ht ? ht.getBoundingClientRect().right - box.getBoundingClientRect().left + 10 : 0;
+    const ar = W / H, wide = ar > 1.0;
+    world.position.x = wide ? Math.min(3.6, ar * 2.1) : 0;
+    world.position.y = wide ? 0.25 : 1.8;
+    world.scale.setScalar(wide ? (ar < 1.35 ? 0.66 : 0.86) : 0.7);
+  }
+  new ResizeObserver(size).observe(box); size();
+  addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - 0.5; tmy = e.clientY / innerHeight - 0.5; }, { passive: true });
+  new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; }).observe(hero);
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+
+  const v = new THREE.Vector3(), cw = new THREE.Vector3(); const clock = new THREE.Clock();
+  box.classList.add('live');
+  function tick() {
+    requestAnimationFrame(tick);
+    const view = visibleView();
+    if (!running || !heroVisible || !view || view.id !== 'v-inicio') return;
+    const t = clock.getElapsedTime();
+    mx = lerp(mx, tmx, 0.05); my = lerp(my, tmy, 0.05);
+    const s = clamp(scrollY / Math.max(1, hero.offsetHeight), 0, 1);
+
+    core.rotation.y = t * 0.25; core.rotation.x = Math.sin(t * 0.4) * 0.25;
+    shell.rotation.y = -t * 0.12; shell.rotation.z = t * 0.05;
+    shell2.rotation.y = t * 0.07; shell2.rotation.x = -t * 0.04;
+    const breathe = 1 + Math.sin(t * 1.6) * 0.04; core.scale.setScalar(breathe); coreGlow.material.opacity = 0.5 + Math.sin(t * 1.6) * 0.08;
+    orbits.forEach(o => { o.g.rotation.z += o.speed * 0.01; });
+    nodes.forEach(n => {
+      const a = n.phase + t * n.o.speed * 0.9;
+      n.m.position.set(Math.cos(a) * n.o.r, Math.sin(a) * n.o.r, 0);
+    });
+    nodes.forEach((n, i) => { n.m.getWorldPosition(v); rig.worldToLocal(v); linkPos.set([0, 0, 0, v.x, v.y, v.z], i * 6); });
+    linkGeo.attributes.position.needsUpdate = true;
+    links.material.opacity = 0.25 + Math.sin(t * 2.2) * 0.1;
+    stars.rotation.y = t * 0.012;
+
+    rig.rotation.y = mx * 0.6 + s * 0.9; rig.rotation.x = my * 0.35 - s * 0.25;
+    camera.position.z = 9 - s * 2.2; camera.position.y = 0.4 + s * 0.6; camera.lookAt(world.position.x * 0.35, world.position.y * 0.3, 0);
+    mouseLight.position.set(world.position.x + mx * 8, -my * 6, 4);
+    renderer.render(scene, camera);
+
+    // etiquetas
+    nodes.forEach((n, i) => {
+      const li = tags[i]; if (!li) return;
+      n.m.getWorldPosition(v); core.getWorldPosition(cw);
+      const behind = camera.position.distanceTo(v) > camera.position.distanceTo(cw) + 0.9;
+      v.project(camera);
+      const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+      li.style.transform = `translate3d(${(x + 14).toFixed(1)}px,${(y - 12).toFixed(1)}px,0)`;
+      const overText = W / H > 1.0 && x < textEdge && y > H * 0.15;
+      li.style.opacity = (behind || overText) ? '0' : (1 - s * 1.4).toFixed(2);
+      const dim = overText ? 0.25 : 1; n.k = lerp(n.k ?? 1, dim, 0.12); n.m.scale.setScalar(0.55 + 0.45 * n.k); n.m.children[0].material.opacity = 0.95 * n.k;
+    });
+  }
+  tick();
+}
+
+/* ---------- ligar tudo ---------- */
+function scan() {
+  splitWords(); bindTilt(); bindMagnet(); layoutRing();
+  followEl = (fine && !reduce) ? document.querySelector('.view:not([hidden]) .tilt-follow') : null;
+}
+document.addEventListener('k8:view', () => setTimeout(scan, 0));
+addEventListener('resize', () => layoutRing());
+scan();
+if (ring) { layoutRing(); paintRing(); }
+requestAnimationFrame(onFrame);
+nexus();

@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test --test-concurrency=1 test/*.test.js",
-    "check": "node --check server/index.js && node --check public/assets/site.js"
+    "check": "node --check server/index.js && node --check public/assets/site.js && node --check public/assets/fx.js"
   },
   "license": "UNLICENSED",
   "dependencies": {

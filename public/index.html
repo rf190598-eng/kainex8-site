@@ -6,7 +6,8 @@
 <title>Kainex8 Soluções em Apps</title>
 <meta name="description" content="A Kainex8 (K8) cria aplicativos do zero para empresas e empreendedores e tem apps próprios para barbearias, manicures, agro, pontos comerciais, licitações, família e fé. São José do Rio Preto, SP.">
 <link rel="canonical" href="https://k8.vinculoapp.com.br/">
-<meta name="theme-color" content="#0A1230">
+<meta name="theme-color" content="#05070D">
+<meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Kainex8">
@@ -22,14 +23,17 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sora-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/assets/fx.js?v=20261130a">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Kainex8","alternateName":"K8","slogan":"Soluções em apps","url":"https://k8.vinculoapp.com.br/","logo":"https://k8.vinculoapp.com.br/icons/icon-512.png","address":{"@type":"PostalAddress","addressLocality":"São José do Rio Preto","addressRegion":"SP","addressCountry":"BR"},"parentOrganization":{"@type":"Organization","name":"TreeTop Group"}}</script>
 <link rel="stylesheet" href="/fonts/fontes.css">
-<link rel="stylesheet" href="/assets/site.css?v=20261120b">
+<link rel="stylesheet" href="/assets/site.css?v=20261130a">
 </head>
 <body>
-<header>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<div class="progress" aria-hidden="true"><i id="progress"></i></div>
+<header class="topbar">
  <div class="wrap">
-  <a class="brand" href="#inicio" aria-label="Kainex8, início"><img class="m" src="/assets/img/k8-1.png" alt=""><img class="w" src="/assets/img/k8-2.png" alt="Kainex8"></a>
+  <a class="brand" href="#inicio" aria-label="Kainex8, início"><img class="m" src="/assets/img/k8-1.png" alt="" width="68" height="64"><img class="w" src="/assets/img/k8-2.png" alt="Kainex8" width="160" height="26"></a>
   <nav class="tabs" aria-label="Abas do site">
    <a href="#inicio" data-tab="inicio">Início</a>
    <a href="#apps" data-tab="apps">Apps</a>
@@ -37,23 +41,110 @@
    <a href="#sobre" data-tab="sobre">Sobre</a>
    <a href="#contato" data-tab="contato">Contato</a>
   </nav>
-  <a class="btn pri" href="#contato">Fale com a gente</a>
+  <a class="btn pri sm" href="#contato" data-magnet>Fale com a gente</a>
  </div>
 </header>
 
-<main>
+<main id="conteudo">
 <!-- INÍCIO -->
 <div class="view" id="v-inicio">
- <section class="band hero">
-  <div class="wrap">
-   <div class="txt">
-    <h1>Você sonha grande. A gente transforma em app.</h1>
-    <p class="lead">A Kainex8 cria aplicativos do zero para empresas e empreendedores e desenvolve os seus próprios apps para nichos que conhece de perto. Tudo personalizado, do primeiro encontro ao app nas lojas.</p>
-    <div class="ctas"><a class="btn pri" href="#contato">Conte sua ideia</a><a class="btn ghost" href="#apps">Ver os apps</a></div>
-    <p class="note">Telas ilustrativas dos apps Rito, Raio e Mana.</p>
+ <section class="hero" aria-labelledby="h-hero">
+  <div class="nexus" aria-hidden="true">
+   <canvas id="nexus"></canvas>
+   <div class="nexus-static">
+    <svg viewBox="0 0 600 600">
+     <defs>
+      <radialGradient id="ns-core" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#BFD0FF"/><stop offset=".35" stop-color="#4C7BFF"/><stop offset="1" stop-color="#0B1A55"/></radialGradient>
+      <radialGradient id="ns-glow"><stop offset="0" stop-color="#3D6BFF" stop-opacity=".55"/><stop offset="1" stop-color="#3D6BFF" stop-opacity="0"/></radialGradient>
+     </defs>
+     <circle cx="300" cy="300" r="290" fill="url(#ns-glow)"/>
+     <g fill="none" stroke="#6E8FFF" stroke-opacity=".28">
+      <ellipse cx="300" cy="300" rx="250" ry="90" transform="rotate(-18 300 300)"/>
+      <ellipse cx="300" cy="300" rx="210" ry="150" transform="rotate(32 300 300)"/>
+      <ellipse cx="300" cy="300" rx="270" ry="60" transform="rotate(70 300 300)"/>
+     </g>
+     <polygon points="300,190 395,250 395,350 300,410 205,350 205,250" fill="url(#ns-core)" stroke="#DCE6FF" stroke-opacity=".6"/>
+     <path d="M205 250 L300 300 L395 250 M300 300 L300 410" fill="none" stroke="#DCE6FF" stroke-opacity=".35"/>
+     <g>
+      <circle cx="66" cy="246" r="7" fill="#E11D48"/><circle cx="520" cy="228" r="7" fill="#F59E0B"/><circle cx="470" cy="420" r="7" fill="#3F7D3A"/>
+      <circle cx="150" cy="460" r="7" fill="#C026D3"/><circle cx="360" cy="80" r="7" fill="#0284C7"/><circle cx="110" cy="130" r="7" fill="#B7791F"/>
+      <circle cx="540" cy="330" r="7" fill="#7C3AED"/><circle cx="250" cy="540" r="7" fill="#0F766E"/><circle cx="430" cy="140" r="7" fill="#A16207"/>
+     </g>
+    </svg>
    </div>
-   <div class="stage" data-w="660" data-h="560" aria-hidden="true">
-    <div class="rig" style="width:660px;height:560px">
+   <ul class="nexus-tags" id="nexusTags"></ul>
+  </div>
+  <div class="wrap hero-in">
+   <div class="hero-txt">
+    <h1 id="h-hero" class="reveal-words">Você sonha grande. A gente transforma em app.</h1>
+    <p class="lead">A Kainex8 cria aplicativos do zero para empresas e empreendedores e desenvolve os seus próprios apps para nichos que conhece de perto. Tudo personalizado, do primeiro encontro ao app nas lojas.</p>
+    <div class="ctas"><a class="btn pri" href="#contato" data-magnet>Conte sua ideia</a><a class="btn ghost" href="#apps">Ver os apps</a></div>
+   </div>
+   <dl class="facts">
+    <div><dt>Apps no portfólio</dt><dd>9</dd></div>
+    <div><dt>Onde funcionam</dt><dd>Web, Android e iPhone</dd></div>
+    <div><dt>Antes de lançar</dt><dd>Revisão da equipe sênior</dd></div>
+   </dl>
+  </div>
+  <a class="scrollcue" href="#o-que-fazemos" aria-label="Rolar para o conteúdo"><span></span></a>
+ </section>
+
+ <div class="marquee" aria-hidden="true"><div class="mq-track" id="marquee"></div></div>
+
+ <section class="band" id="o-que-fazemos" aria-labelledby="h-faz">
+  <div class="wrap">
+   <div class="head">
+    <h2 id="h-faz" class="reveal-words">Duas frentes, o mesmo cuidado.</h2>
+    <p class="lead">Somos uma empresa de criação de aplicativos. Fazemos o app do seu negócio e também temos os nossos próprios, prontos para usar.</p>
+   </div>
+   <div class="bento">
+    <article class="panel big tilt">
+     <div class="panel-art" aria-hidden="true">
+      <svg viewBox="0 30 420 160" class="flow">
+       <defs><linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#4C7BFF" stop-opacity="0"/><stop offset=".5" stop-color="#7DA0FF"/><stop offset="1" stop-color="#4C7BFF" stop-opacity="0"/></linearGradient></defs>
+       <g class="fl-nodes">
+        <rect x="14" y="70" width="108" height="80" rx="14"/><text x="68" y="104" text-anchor="middle">Sua ideia</text><text x="68" y="126" text-anchor="middle" class="sm">um rascunho</text>
+        <rect x="156" y="70" width="108" height="80" rx="14"/><text x="210" y="104" text-anchor="middle">Reuniões</text><text x="210" y="126" text-anchor="middle" class="sm">protótipo</text>
+        <rect x="298" y="40" width="108" height="140" rx="22" class="phone"/><rect x="326" y="52" width="52" height="8" rx="4" class="isl"/><text x="352" y="104" text-anchor="middle">Seu app</text><text x="352" y="126" text-anchor="middle" class="sm">nas lojas</text>
+       </g>
+       <path d="M122 110 H156 M264 110 H298" class="fl-line"/>
+       <path d="M122 110 H156 M264 110 H298" class="fl-pulse"/>
+      </svg>
+     </div>
+     <h3>Apps sob medida</h3>
+     <p>Você traz a ideia, mesmo que ainda seja um rascunho. Em reuniões com você, desenhamos, desenvolvemos e publicamos um app feito para o seu negócio.</p>
+     <ul class="ticks"><li>Gestão interna da empresa</li><li>App para os seus clientes</li><li>Mobilidade urbana e serviços</li><li>Assistentes com inteligência artificial</li></ul>
+    </article>
+    <article class="panel tilt">
+     <div class="stack-logos" aria-hidden="true" id="stackLogos"></div>
+     <h3>Apps próprios</h3>
+     <p>Produtos da Kainex8, por assinatura, para segmentos que conhecemos de perto: barbearias, manicures, agro, pontos comerciais, licitações, família e fé. Cada cliente entra com a sua marca.</p>
+    </article>
+    <article class="panel tilt">
+     <div class="pulse-ring" aria-hidden="true"><i></i><i></i><i></i><b>K8</b></div>
+     <h3>Parceria depois do lançamento</h3>
+     <p>Seguimos por perto depois que o app está no ar: suporte, ajustes e, quando você quiser, novas funções a partir do que os seus clientes pedirem.</p>
+    </article>
+   </div>
+  </div>
+ </section>
+
+ <section class="inside" id="por-dentro" aria-labelledby="h-dentro">
+  <div class="inside-pin">
+   <div class="wrap inside-in">
+    <div class="inside-txt">
+     <h2 id="h-dentro" class="reveal-words">Por dentro dos apps.</h2>
+     <p class="lead">Telas pensadas para quem usa todo dia: o barbeiro na correria, a manicure entre uma cliente e outra, o empreendedor decidindo onde abrir a próxima loja.</p>
+     <ul class="inside-list" id="insideList">
+      <li data-k="0"><b>Rito</b><span>A fila da barbearia e quem não aparece há tempo.</span></li>
+      <li data-k="1"><b>Raio</b><span>A nota do ponto comercial, com dados reais da região.</span></li>
+      <li data-k="2"><b>Mana</b><span>Agenda, faturamento e o post pronto para o Instagram.</span></li>
+     </ul>
+     <p class="note">Telas ilustrativas dos apps Rito, Raio e Mana.</p>
+    </div>
+    <div class="stage" data-w="660" data-h="560" aria-hidden="true">
+     <div class="lift" id="lift">
+      <div class="rig" style="width:660px;height:560px">
      <div class="ph l" style="left:6px;bottom:-34px;transform:rotate(-7deg)"><div class="island"></div><div class="s" style="background:#0D0D0F;color:#F4EFE6;--tbb:#141416;--tbl:#232327;--tbc:#6E6A62;--tba:#D4AF6A">
  <div class="sb" style="color:#F4EFE6"><span>9:41</span><span style="display:flex;gap:5px;align-items:center"><svg width="16" height="10" viewBox="0 0 16 10" fill="#F4EFE6"><rect x="0" y="7" width="3" height="3" rx=".6"></rect><rect x="4.3" y="5" width="3" height="5" rx=".6"></rect><rect x="8.6" y="2.6" width="3" height="7.4" rx=".6"></rect><rect x="12.9" y="0" width="3" height="10" rx=".6"></rect></svg><svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="#F4EFE6" stroke-width="1.6" stroke-linecap="round"><path d="M1 3.5a9 9 0 0 1 12 0M3.2 6a5.6 5.6 0 0 1 7.6 0"></path><circle cx="7" cy="8.6" r=".9" fill="#F4EFE6"></circle></svg><svg width="24" height="11" viewBox="0 0 24 11"><rect x=".5" y=".5" width="20" height="10" rx="3" fill="none" stroke="#F4EFE6" opacity=".5"></rect><rect x="2" y="2" width="15" height="7" rx="1.8" fill="#F4EFE6"></rect><rect x="21.5" y="3.5" width="1.6" height="4" rx=".8" fill="#F4EFE6" opacity=".5"></rect></svg></span></div>
  <div style="padding:8px 16px 4px;display:flex;justify-content:space-between;align-items:center">
@@ -130,56 +221,75 @@
  </div>
 </div></div>
     </div>
+     </div>
+     <div class="floor" aria-hidden="true"></div>
+    </div>
    </div>
   </div>
  </section>
 
- <section class="band">
+ <section class="band apps-ring" aria-labelledby="h-ring">
   <div class="wrap">
-   <div class="head"><div><h2>O que fazemos</h2><p class="lead">Uma empresa de criação de aplicativos, com duas frentes de trabalho e o mesmo cuidado nas duas.</p></div></div>
-   <div class="cols3">
-    <div class="box"><div class="ic" data-i="spark"></div><h3>Apps sob medida</h3><p>Você traz a ideia, mesmo que ainda seja um rascunho. Em reuniões com você, desenhamos, desenvolvemos e publicamos um app feito para o seu negócio.</p>
-     <ul><li>Gestão interna da empresa</li><li>App para os seus clientes</li><li>Mobilidade urbana e serviços</li><li>Assistentes com inteligência artificial</li></ul></div>
-    <div class="box"><div class="ic" data-i="phone"></div><h3>Apps próprios</h3><p>Produtos da Kainex8, por assinatura, para segmentos que conhecemos de perto: barbearias, manicures, agro, pontos comerciais, licitações, família e fé.</p>
-     <ul><li>Um app pronto para usar</li><li>Cada cliente com a sua marca</li><li>Planos mensais simples</li></ul></div>
-    <div class="box"><div class="ic" data-i="loop"></div><h3>Parceria depois do lançamento</h3><p>Seguimos por perto depois que o app está no ar. Suporte, ajustes e, quando você quiser, novas funções a partir do que os seus clientes pedirem.</p>
-     <ul><li>Suporte rápido</li><li>Reuniões sempre que precisar</li><li>Evoluções quando fizer sentido para você</li></ul></div>
+   <div class="head">
+    <h2 id="h-ring" class="reveal-words">Nove apps, um padrão.</h2>
+    <p class="lead">Cada um feito para um segmento que conhecemos de perto. Arraste para girar e toque em um app para abrir a página dele.</p>
    </div>
   </div>
- </section>
-
- <section class="band" style="padding-top:0">
-  <div class="wrap">
-   <div class="head"><div><h2>Nossos apps</h2><p class="lead">Nove apps, cada um com a sua tela. Toque em um para ver como ele funciona.</p></div><a class="btn line" href="#apps">Ver todos com filtros</a></div>
-   <div class="grid" id="homeGrid"></div>
+  <div class="ring-stage" id="ringStage">
+   <div class="ring" id="ring" role="list"></div>
+  </div>
+  <div class="wrap ring-ctrl">
+   <button class="rbtn" type="button" id="ringPrev" aria-label="App anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+   <p class="ring-now" id="ringNow" aria-live="polite"></p>
+   <button class="rbtn" type="button" id="ringNext" aria-label="Próximo app"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+   <a class="btn line" href="#apps">Ver todos com filtros</a>
   </div>
  </section>
 
- <section class="band" style="padding-top:0">
+ <section class="band path-band" aria-labelledby="h-path">
+  <div class="wrap path-in">
+   <div class="path-txt">
+    <h2 id="h-path" class="reveal-words">Do primeiro café ao app nas lojas.</h2>
+    <p class="lead">Tudo é personalizado. Você participa de cada etapa em reuniões com a nossa equipe e vê o app ganhando forma antes de ele chegar às lojas.</p>
+    <a class="btn line" href="#como-trabalhamos">Como trabalhamos</a>
+   </div>
+   <ol class="path" data-proc></ol>
+  </div>
+ </section>
+
+ <section class="band team-band" aria-labelledby="h-team">
   <div class="wrap team">
-   <img class="socios" src="/assets/img/socios.jpg" alt="Daniel Spena, de blazer, e Roberto Ferreira, de camisa polo preta, sócios fundadores da Kainex8" width="1000" height="1068" loading="lazy">
+   <figure class="team-photo tilt soft">
+    <img src="/assets/img/socios.jpg" alt="Daniel Spena, de blazer, e Roberto Ferreira, de camisa polo preta, sócios fundadores da Kainex8" width="1000" height="1068" loading="lazy">
+    <figcaption><span>Daniel Spena</span><span>Roberto Ferreira</span></figcaption>
+   </figure>
    <div class="tx">
-    <h2>Quem está por trás da Kainex8</h2>
-    <p class="lead">A Kainex8 foi fundada por Daniel Spena e Roberto Ferreira. Os dois participam das reuniões com os clientes e acompanham cada projeto de perto.</p>
-    <div><a class="btn line" href="#sobre">Conheça a Kainex8</a></div>
+    <h2 id="h-team" class="reveal-words">Gente de verdade em cada projeto.</h2>
+    <p class="lead">A Kainex8 foi fundada por Daniel Spena e Roberto Ferreira. Os dois participam das reuniões com os clientes e acompanham cada projeto de perto, da primeira ideia ao lançamento.</p>
+    <div class="ctas"><a class="btn line" href="#sobre">Conheça a Kainex8</a></div>
    </div>
   </div>
  </section>
 
- <section class="band dark">
-  <div class="wrap ctaband">
-   <div><h2>Tem uma ideia de app?</h2><p class="lead" style="margin-top:12px">Marque uma conversa. A primeira reunião é para entender o seu negócio.</p></div>
-   <a class="btn pri" href="#contato">Marcar uma conversa</a>
+ <section class="final" aria-labelledby="h-final">
+  <div class="final-glow" aria-hidden="true"></div>
+  <div class="wrap final-in">
+   <h2 id="h-final" class="reveal-words">Tem uma ideia de app?</h2>
+   <p class="lead">Marque uma conversa. A primeira reunião é para entender o seu negócio.</p>
+   <a class="btn pri lg" href="#contato" data-magnet>Marcar uma conversa</a>
   </div>
  </section>
 </div>
 
 <!-- APPS -->
 <div class="view" id="v-apps" hidden>
- <section class="band">
+ <section class="band page-top">
   <div class="wrap">
-   <div class="head"><div><h1 style="font-size:clamp(34px,4.6vw,52px)">Apps Kainex8</h1><p class="lead">Escolha um segmento ou toque em um app para abrir a página dele.</p></div>
-    <div class="chips" role="group" aria-label="Filtrar apps" id="chips"></div></div>
+   <div class="head">
+    <h1 class="reveal-words">Apps Kainex8</h1>
+    <p class="lead">Escolha um segmento ou toque em um app para abrir a página dele.</p>
+   </div>
+   <div class="chips" role="group" aria-label="Filtrar apps" id="chips"></div>
    <div class="grid" id="appsGrid"></div>
   </div>
  </section>
@@ -190,30 +300,42 @@
 
 <!-- COMO TRABALHAMOS -->
 <div class="view" id="v-como-trabalhamos" hidden>
- <section class="band">
+ <section class="band page-top">
+  <div class="wrap path-in">
+   <div class="path-txt">
+    <h1 class="reveal-words">Como trabalhamos</h1>
+    <p class="lead">Tudo o que fazemos é personalizado. Você participa de cada etapa em reuniões com a nossa equipe e vê o app ganhando forma antes de ele chegar às lojas.</p>
+   </div>
+   <ol class="path" data-proc></ol>
+  </div>
+ </section>
+ <section class="band" style="padding-top:0">
   <div class="wrap">
-   <h1 style="font-size:clamp(34px,4.6vw,52px)">Como trabalhamos</h1>
-   <p class="lead" style="margin-top:16px">Tudo o que fazemos é personalizado. Você participa de cada etapa em reuniões com a nossa equipe e vê o app ganhando forma antes de ele chegar às lojas.</p>
-   <div class="proc" id="proc"></div>
+   <div class="head"><h2 class="reveal-words">O que você pode esperar.</h2></div>
    <div class="diff" id="diff"></div>
   </div>
  </section>
- <section class="band dark">
-  <div class="wrap ctaband">
-   <div><h2>Vamos conversar sobre o seu projeto?</h2></div>
-   <a class="btn pri" href="#contato">Falar com a Kainex8</a>
+ <section class="final">
+  <div class="final-glow" aria-hidden="true"></div>
+  <div class="wrap final-in">
+   <h2>Vamos conversar sobre o seu projeto?</h2>
+   <a class="btn pri lg" href="#contato" data-magnet>Falar com a Kainex8</a>
   </div>
  </section>
 </div>
 
 <!-- SOBRE -->
 <div class="view" id="v-sobre" hidden>
- <section class="band">
+ <section class="band page-top">
   <div class="wrap name">
-   <div class="mk"><img class="m" src="/assets/img/k8-1.png" alt="Símbolo K8"><img class="w" src="/assets/img/k8-2.png" alt="Kainex8"></div>
+   <div class="mk tilt">
+    <div class="mk-glow" aria-hidden="true"></div>
+    <img class="m" src="/assets/img/k8-1.png" alt="Símbolo K8" width="68" height="64">
+    <img class="w" src="/assets/img/k8-2.png" alt="Kainex8" width="160" height="26">
+   </div>
    <div>
-    <h1 style="font-size:clamp(34px,4.6vw,52px)">Sobre a Kainex8</h1>
-    <p class="lead" style="margin-top:14px">A Kainex8 é a empresa de aplicativos do grupo, com sede em São José do Rio Preto (SP) e clientes em qualquer lugar do Brasil. O nome junta três palavras que dizem como trabalhamos.</p>
+    <h1 class="reveal-words">Sobre a Kainex8</h1>
+    <p class="lead">A Kainex8 é a empresa de aplicativos do grupo, com sede em São José do Rio Preto (SP) e clientes em qualquer lugar do Brasil. O nome junta três palavras que dizem como trabalhamos.</p>
     <div class="words">
      <div><b>Kainos</b><span>Qualidade superior, inédita, e estruturas renovadas.</span></div>
      <div><b>Kairós</b><span>O tempo oportuno e perfeito para agir.</span></div>
@@ -224,10 +346,10 @@
  </section>
  <section class="band" style="padding-top:0">
   <div class="wrap founders">
-   <figure><img class="socios" src="/assets/img/socios.jpg" alt="Daniel Spena, de blazer, e Roberto Ferreira, de camisa polo preta, sócios fundadores da Kainex8" width="1000" height="1068" loading="lazy"><figcaption><span>Daniel Spena</span><span>Roberto Ferreira</span></figcaption></figure>
+   <figure class="team-photo tilt soft"><img src="/assets/img/socios.jpg" alt="Daniel Spena, de blazer, e Roberto Ferreira, de camisa polo preta, sócios fundadores da Kainex8" width="1000" height="1068" loading="lazy"><figcaption><span>Daniel Spena</span><span>Roberto Ferreira</span></figcaption></figure>
    <div>
-    <h2>Sócios fundadores</h2>
-    <p class="lead" style="margin-top:14px">A Kainex8 nasceu da parceria entre Daniel Spena e Roberto Ferreira. Os dois participam das reuniões com os clientes e acompanham de perto cada app, da primeira ideia ao lançamento.</p>
+    <h2 class="reveal-words">Sócios fundadores</h2>
+    <p class="lead">A Kainex8 nasceu da parceria entre Daniel Spena e Roberto Ferreira. Os dois participam das reuniões com os clientes e acompanham de perto cada app, da primeira ideia ao lançamento.</p>
     <div class="people">
      <div><b>Daniel Spena</b><span>Sócio fundador</span></div>
      <div><b>Roberto Ferreira</b><span>Sócio fundador</span></div>
@@ -239,16 +361,22 @@
 
 <!-- CONTATO -->
 <div class="view" id="v-contato" hidden>
- <section class="band dark contact" style="min-height:70vh">
+ <section class="band page-top contact">
+  <div class="final-glow" aria-hidden="true"></div>
   <div class="wrap">
    <div>
-    <h1 style="font-size:clamp(34px,4.6vw,52px)">Tem uma ideia? Vamos tirar do papel.</h1>
-    <p class="lead" style="margin-top:16px">Conte o que você imagina, do jeito que vier. A gente marca uma reunião para entender o seu negócio e propor o caminho.</p>
+    <h1 class="reveal-words">Tem uma ideia? Vamos tirar do papel.</h1>
+    <p class="lead">Conte o que você imagina, do jeito que vier. A gente marca uma reunião para entender o seu negócio e propor o caminho.</p>
+    <ol class="next">
+     <li><b>Você conta a ideia</b><span>Aqui no formulário ou pelo WhatsApp.</span></li>
+     <li><b>A gente te chama</b><span>No WhatsApp que você informar, para marcar a conversa.</span></li>
+     <li><b>Primeira reunião</b><span>Para entender o seu negócio e propor o caminho.</span></li>
+    </ol>
    </div>
-   <form id="f" novalidate>
+   <form id="f" novalidate class="glass">
     <div class="two">
      <label for="nome">Seu nome<input id="nome" name="nome" autocomplete="name"></label>
-     <label for="zap">WhatsApp<input id="zap" name="zap" inputmode="tel" autocomplete="tel" placeholder="(17) 9...."></label>
+     <label for="zap">WhatsApp<input id="zap" name="zap" inputmode="tel" autocomplete="tel" placeholder="(17) 9…"></label>
     </div>
     <label for="tipo">O que você procura<select id="tipo" name="tipo"></select></label>
     <label for="ideia">Conte sua ideia<textarea id="ideia" name="ideia" maxlength="2000" placeholder="Ex.: quero um app para os meus clientes agendarem e pagarem pelo celular"></textarea></label>
@@ -263,15 +391,16 @@
 </div>
 </main>
 
-<footer>
- <div class="wrap">
+<footer class="foot">
+ <div class="wrap foot-top">
   <div>
-   <a class="brand" href="#inicio"><img class="m" src="/assets/img/k8-1.png" alt=""><img class="w" src="/assets/img/k8-2.png" alt="Kainex8"></a>
-   <p style="margin-top:14px;max-width:34ch">Soluções em apps. São José do Rio Preto, SP.</p>
+   <a class="brand" href="#inicio"><img class="m" src="/assets/img/k8-1.png" alt="" width="68" height="64"><img class="w" src="/assets/img/k8-2.png" alt="Kainex8" width="160" height="26"></a>
+   <p>Soluções em apps. São José do Rio Preto, SP.</p>
   </div>
   <nav aria-label="Rodapé" id="fnav"></nav>
-  <div class="legal"><span>© 2026 Kainex8. Todos os direitos reservados.</span><span><a href="/privacidade" style="color:inherit">Política de privacidade</a> · Uma empresa do TreeTop Group</span></div>
  </div>
+ <div class="giant" aria-hidden="true"><span class="g-out">KAINEX8</span><span class="g-fill" id="gFill">KAINEX8</span></div>
+ <div class="wrap legal"><span>© 2026 Kainex8. Todos os direitos reservados.</span><span><a href="/privacidade">Política de privacidade</a> · Uma empresa do TreeTop Group</span></div>
 </footer>
 <div class="zap" id="zap-box" hidden>
  <div class="zap-painel" id="zap-painel" hidden role="dialog" aria-label="Falar no WhatsApp">
@@ -283,6 +412,7 @@
  </button>
 </div>
 
-<script src="/assets/site.js?v=20261120b" defer></script>
+<script src="/assets/site.js?v=20261130a" defer></script>
+<script type="module" src="/assets/fx.js?v=20261130a"></script>
 </body>
 </html>
