@@ -4,6 +4,7 @@
    - títulos revelados palavra por palavra, barra de progresso
    - painéis que inclinam e acendem sob o mouse, botões magnéticos
    - celulares que se levantam na rolagem, anel 3D de apps, caminho que se desenha
+   - manifesto: palavras 3D feitas de pontos que se transformam na rolagem
    - faixa corrida que acelera com a rolagem, nome gigante do rodapé que se enche */
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -388,3 +389,124 @@ scan();
 if (ring) { layoutRing(); paintRing(); }
 requestAnimationFrame(onFrame);
 nexus();
+
+
+/* ---------- manifesto: palavras em 3D feitas de pontos, que se transformam na rolagem ---------- */
+async function initManifesto() {
+  const sec = document.getElementById('manifesto'), cv = document.getElementById('maniCv');
+  if (!sec || !cv || reduce) return;
+  const probe = document.createElement('canvas');
+  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
+  let THREE;
+  try { THREE = await import('/vendor/three.module.min.js'); } catch { return; }
+  try { await document.fonts.load('800 200px Sora'); } catch { /* usa a fonte que tiver */ }
+
+  const small = innerWidth < 768;
+  const N = small ? 7000 : 16000;
+  const WORDS = ['KAINOS', 'KAIRÓS', 'NEXUS', 'K8'];
+  const items = $$('#maniList li');
+
+  // desenha a palavra num canvas escondido e sorteia N pontos dentro das letras
+  function sample(word) {
+    const W = 1600, H = 520, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    let size = word.length <= 2 ? 460 : 300;
+    g.font = `800 ${size}px Sora, system-ui, sans-serif`;
+    const mw = g.measureText(word).width; if (mw > W * 0.94) size *= (W * 0.94) / mw;
+    g.font = `800 ${size}px Sora, system-ui, sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(word, W / 2, H / 2 + size * 0.04);
+    const d = g.getImageData(0, 0, W, H).data, inside = [];
+    for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (d[(y * W + x) * 4 + 3] > 128) inside.push(x, y);
+    const out = new Float32Array(N * 3), n = inside.length / 2;
+    for (let i = 0; i < N; i++) {
+      const k = n ? ((Math.random() * n) | 0) * 2 : 0;
+      out[i * 3] = ((inside[k] + Math.random() * 3) / W - 0.5) * 10;
+      out[i * 3 + 1] = -((inside[k + 1] + Math.random() * 3) / H - 0.5) * 10 * (H / W);
+      out[i * 3 + 2] = (Math.random() - 0.5) * 0.9;
+    }
+    return out;
+  }
+  const shapes = WORDS.map(sample);
+
+  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 100); cam.position.z = 14;
+  const geo = new THREE.BufferGeometry();
+  const aFrom = new THREE.BufferAttribute(new Float32Array(shapes[0]), 3);
+  const aTo = new THREE.BufferAttribute(new Float32Array(shapes[1]), 3);
+  const rnd = new Float32Array(N * 3); for (let i = 0; i < rnd.length; i++) rnd[i] = Math.random();
+  geo.setAttribute('position', aFrom); geo.setAttribute('aTo', aTo); geo.setAttribute('aRnd', new THREE.BufferAttribute(rnd, 3));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uTime: { value: 0 }, uMouse: { value: new THREE.Vector2(99, 99) }, uSize: { value: 1 }, uIn: { value: 0 } },
+    vertexShader: `
+      attribute vec3 aTo; attribute vec3 aRnd;
+      uniform float uT, uTime, uSize, uIn; uniform vec2 uMouse;
+      varying float vMix; varying float vA;
+      void main(){
+        float d = aRnd.x * 0.45;                                   // cada ponto parte num instante diferente
+        float t = smoothstep(0.0, 1.0, clamp((uT - d) / 0.55, 0.0, 1.0));
+        vec3 p = mix(position, aTo, t);
+        float burst = sin(t * 3.14159);                            // no meio do caminho os pontos se espalham
+        p += (aRnd - 0.5) * vec3(5.0, 3.2, 7.0) * burst;
+        p.xy += vec2(sin(uTime * 0.9 + aRnd.y * 6.28), cos(uTime * 0.8 + aRnd.z * 6.28)) * 0.035;
+        vec2 dm = p.xy - uMouse; float r = length(dm);             // o mouse empurra os pontos
+        p.xy += normalize(dm + 0.0001) * 0.9 * exp(-r * r * 1.6);
+        p.z += exp(-r * r * 1.6) * 1.2;
+        p = mix((aRnd - 0.5) * vec3(26.0, 14.0, 18.0), p, uIn);    // entrada: vêm de longe
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uSize * (1.3 + aRnd.y * 1.9) * (14.0 / -mv.z);
+        vMix = aRnd.z; vA = 0.35 + 0.65 * uIn;
+      }`,
+    fragmentShader: `
+      varying float vMix; varying float vA;
+      void main(){
+        float r = length(gl_PointCoord - 0.5); if (r > 0.5) discard;
+        vec3 c = mix(vec3(0.30, 0.48, 1.0), vec3(0.75, 0.82, 1.0), vMix);
+        gl_FragColor = vec4(c, smoothstep(0.5, 0.05, r) * 0.85 * vA);
+      }`
+  });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+
+  sec.classList.add('fx');
+  let seg = 0, visible = false, running = !document.hidden, mx = 99, my = 99, tx = 0, ty = 0;
+  function fit() {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); cam.aspect = w / h;
+    cam.position.z = cam.aspect < 0.9 ? 12.5 / (cam.aspect * 1.05) : 11.5;   // no celular a câmera recua para a palavra caber
+    cam.updateProjectionMatrix();
+    mat.uniforms.uSize.value = renderer.getPixelRatio() * (cam.aspect < 0.9 ? 1.6 : 1);
+  }
+  fit(); addEventListener('resize', fit);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { rootMargin: '120px' }).observe(sec);
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+  if (fine) sec.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(); const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
+    const hh = Math.tan((cam.fov * Math.PI) / 360) * cam.position.z; mx = nx * hh * cam.aspect; my = ny * hh; tx = nx; ty = ny;
+  });
+  sec.addEventListener('pointerleave', () => { mx = my = 99; tx = ty = 0; });
+
+  const t0 = performance.now();
+  (function loop(now) {
+    requestAnimationFrame(loop);
+    if (!visible || !running || sec.closest('[hidden]')) return;
+    const r = sec.getBoundingClientRect(), vh = innerHeight;
+    const p = clamp(-r.top / (sec.offsetHeight - vh), 0, 0.9999);
+    const enter = clamp((vh - r.top) / (vh * 0.9), 0, 1);
+    const f = p * (WORDS.length - 1), s = Math.min(WORDS.length - 2, Math.floor(f));
+    if (s !== seg) { seg = s; aFrom.array.set(shapes[s]); aTo.array.set(shapes[s + 1]); aFrom.needsUpdate = aTo.needsUpdate = true; }
+    const local = f - s;
+    mat.uniforms.uT.value = clamp((local - 0.3) / 0.6, 0, 1);        // segura a palavra, depois transforma
+    mat.uniforms.uIn.value = 1 - Math.pow(1 - enter, 3);
+    mat.uniforms.uTime.value = (now - t0) / 1000;
+    mat.uniforms.uMouse.value.set(mx, my);
+    pts.rotation.y = lerp(pts.rotation.y, tx * 0.28 + Math.sin((now - t0) / 4200) * 0.07, 0.06);
+    pts.rotation.x = lerp(pts.rotation.x, -ty * 0.16, 0.06);
+    const cur = local > 0.62 ? s + 1 : s;
+    items.forEach((li, i) => li.classList.toggle('on', i === cur));
+    renderer.render(scene, cam);
+  })(t0);
+}
+initManifesto();

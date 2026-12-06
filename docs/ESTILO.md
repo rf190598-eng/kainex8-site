@@ -39,3 +39,4 @@ O site é escuro nos dois temas do aparelho (`color-scheme: dark`).
 - Cada app mostra a sua fase com um selo (`st` no `site.js`): **Em uso** (verde), **Beta** (azul) ou **Em desenvolvimento** (cinza). O site nunca diz que um app está nas lojas antes de estar (dez/2026).
 - "Por dentro dos apps": tocar em Rito, Raio ou Mana destaca o celular daquele app e apaga os outros; tocar de novo volta ao modo de rolagem (dez/2026).
 - Seção "Caso real · Raio × Lav.me" logo depois: só números verdadeiros (60+ franquias, raio de 1 km, fontes públicas). Número que não dá para provar não entra (dez/2026).
+- **Manifesto em pontos** (`initManifesto` no `fx.js`): Kainos, Kairós, Nexus e K8 escritos com 16 mil pontos em 3D (7 mil no celular), que se desfazem e se refazem conforme a rolagem; o mouse empurra os pontos. Sem WebGL ou com "reduzir movimento", a seção vira uma lista simples com as três palavras. Pausa fora da tela (dez/2026).
