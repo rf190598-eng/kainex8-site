@@ -36,3 +36,4 @@ O site é escuro nos dois temas do aparelho (`color-scheme: dark`).
 - Etiquetas e luzes do Nexus somem quando passam por cima do título.
 - Sempre testar em 1440, 1024, 768 e 390px antes de publicar, com e sem "reduzir movimento".
 - Ao mudar CSS ou JS, trocar o `?v=` nos links do `index.html`, `404.html` e `privacidade.html`, porque o navegador guarda esses arquivos por 7 dias.
+- Cada app mostra a sua fase com um selo (`st` no `site.js`): **Em uso** (verde), **Beta** (azul) ou **Em desenvolvimento** (cinza). O site nunca diz que um app está nas lojas antes de estar (dez/2026).

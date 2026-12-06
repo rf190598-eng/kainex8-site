@@ -393,3 +393,12 @@ body.dark{background:radial-gradient(700px 400px at 50% 40%,rgba(29,78,216,.3),t
 @media (prefers-reduced-transparency:reduce){
  .topbar,.glass,.nexus-tags li{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0C1222}
 }
+
+/* selo de fase do app */
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;vertical-align:middle;border:1px solid transparent}
+.st i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-uso{color:#6EE7B7;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.28)}
+.st-uso i{box-shadow:0 0 0 3px rgba(16,185,129,.22)}
+.st-beta{color:#BFD0FF;background:rgba(76,123,255,.12);border-color:rgba(76,123,255,.3)}
+.st-dev{color:#9AA6C3;background:rgba(154,166,195,.08);border-color:rgba(154,166,195,.2)}
+.rc .st{margin:2px 0 10px}
