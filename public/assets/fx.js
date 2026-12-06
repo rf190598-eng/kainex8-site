@@ -279,7 +279,7 @@ async function nexus() {
     return { ...o, g };
   });
 
-  // os 9 apps como luzes em órbita
+  // os apps como luzes em órbita
   const nodes = apps.map((a, i) => {
     const o = orbits[i % 3]; const col = new THREE.Color(a.c);
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 20), new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1.6) }));
