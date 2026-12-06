@@ -37,3 +37,5 @@ O site é escuro nos dois temas do aparelho (`color-scheme: dark`).
 - Sempre testar em 1440, 1024, 768 e 390px antes de publicar, com e sem "reduzir movimento".
 - Ao mudar CSS ou JS, trocar o `?v=` nos links do `index.html`, `404.html` e `privacidade.html`, porque o navegador guarda esses arquivos por 7 dias.
 - Cada app mostra a sua fase com um selo (`st` no `site.js`): **Em uso** (verde), **Beta** (azul) ou **Em desenvolvimento** (cinza). O site nunca diz que um app está nas lojas antes de estar (dez/2026).
+- "Por dentro dos apps": tocar em Rito, Raio ou Mana destaca o celular daquele app e apaga os outros; tocar de novo volta ao modo de rolagem (dez/2026).
+- Seção "Caso real · Raio × Lav.me" logo depois: só números verdadeiros (60+ franquias, raio de 1 km, fontes públicas). Número que não dá para provar não entra (dez/2026).

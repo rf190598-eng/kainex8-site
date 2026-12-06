@@ -402,3 +402,23 @@ body.dark{background:radial-gradient(700px 400px at 50% 40%,rgba(29,78,216,.3),t
 .st-beta{color:#BFD0FF;background:rgba(76,123,255,.12);border-color:rgba(76,123,255,.3)}
 .st-dev{color:#9AA6C3;background:rgba(154,166,195,.08);border-color:rgba(154,166,195,.2)}
 .rc .st{margin:2px 0 10px}
+
+/* por dentro: toque para destacar um app */
+.inside-list li{display:block;padding:0}
+.ins-btn{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;padding:14px 0;cursor:pointer;color:inherit;border-radius:10px}
+.ins-btn:focus-visible{outline:2px solid #4C7BFF;outline-offset:4px}
+.ins-btn:hover b{color:#fff}
+.rig .ph{transition:filter .5s ease,opacity .5s ease}
+.rig.has-spot .ph:not(.spot){filter:brightness(.4) saturate(.5)}
+.rig .ph.spot{z-index:3;box-shadow:0 50px 80px -20px rgba(0,0,0,.7),0 0 0 1.5px #4C7BFF inset,0 0 0 4px #10131B inset,0 0 90px -6px rgba(77,123,255,.6)}
+/* caso real */
+.caso-in{display:flex;flex-wrap:wrap;gap:56px;align-items:center}
+.caso-txt{flex:1 1 420px;min-width:0}
+.caso .eyebrow{margin:0 0 14px;font:600 13px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#F59E0B}
+.caso-num{flex:1 1 420px;min-width:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.caso-num div{background:#0C1222;border:1px solid rgba(150,172,255,.12);border-radius:22px;padding:26px;display:flex;flex-direction:column-reverse;gap:6px}
+.caso-num dd{margin:0;font:800 clamp(40px,4.4vw,58px)/1 Sora,sans-serif;letter-spacing:-.03em;color:#FCD34D}
+.caso-num dt{color:#9AA6C3;font-size:14.5px;line-height:1.4}
+.caso .btn{margin-top:28px;display:inline-flex}
+@media(max-width:520px){.caso-num{gap:10px}.caso-num div{padding:18px}}
+.caso .lead{margin-top:20px}

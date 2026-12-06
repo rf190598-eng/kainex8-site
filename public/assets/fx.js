@@ -149,6 +149,18 @@ const prog = document.getElementById('progress');
 const lift = document.getElementById('lift');
 const inside = document.getElementById('por-dentro');
 const insideItems = $$('#insideList li');
+const rigEl = lift ? lift.querySelector('.rig') : null;
+const insidePhones = lift ? [lift.querySelector('.ph.l'), lift.querySelector('.ph.c'), lift.querySelector('.ph.r')] : [];
+let pinnedK = null;
+insideItems.forEach((li, i) => {
+  const b = li.querySelector('button');
+  if (b) b.addEventListener('click', () => { pinnedK = pinnedK === i ? null : i; });
+});
+function spotInside(k, pinned) {
+  insidePhones.forEach((ph, i) => ph && ph.classList.toggle('spot', pinned && i === k));
+  if (rigEl) rigEl.classList.toggle('has-spot', pinned);
+  insideItems.forEach((li, i) => { const b = li.querySelector('button'); if (b) b.setAttribute('aria-pressed', String(pinned && i === k)); });
+}
 const gFill = document.getElementById('gFill');
 const mq = document.getElementById('marquee');
 let lastY = scrollY, vel = 0, mqX = 0, inRing = false;
@@ -171,8 +183,9 @@ function onFrame(t) {
     lift.style.setProperty('--lay', `${lerp(68, 0, e).toFixed(2)}deg`);
     lift.style.setProperty('--ly', `${lerp(120, 0, e).toFixed(1)}px`);
     lift.style.setProperty('--lo', lerp(0.15, 1, clamp(up * 1.6, 0, 1)).toFixed(3));
-    const k = p < 0.45 ? 0 : p < 0.72 ? 1 : 2;
-    insideItems.forEach((li, i) => li.classList.toggle('on', i === k || reduce));
+    const k = pinnedK ?? (p < 0.45 ? 0 : p < 0.72 ? 1 : 2);
+    insideItems.forEach((li, i) => li.classList.toggle('on', i === k || (reduce && pinnedK === null)));
+    spotInside(k, pinnedK !== null);
   }
 
   if (mq && home) {
