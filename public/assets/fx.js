@@ -4,6 +4,8 @@
    - títulos revelados palavra por palavra, barra de progresso
    - painéis que inclinam e acendem sob o mouse, botões magnéticos
    - celulares que se levantam na rolagem, anel 3D de apps, caminho que se desenha
+   - entrada com o K8 em pontos (uma vez por visita), onda de pontos na cor do app ao abrir a página dele
+   - mapa de pontos com o raio de 1 km no caso Lav.me
    - manifesto: palavras 3D feitas de pontos que se transformam na rolagem
    - faixa corrida que acelera com a rolagem, nome gigante do rodapé que se enche */
 
@@ -510,3 +512,123 @@ async function initManifesto() {
   })(t0);
 }
 initManifesto();
+
+
+/* ---------- véu de pontos: entrada com o K8 e troca de página na cor do app ---------- */
+const veil = (() => {
+  if (reduce) return null;
+  const cv = document.createElement('canvas'); cv.className = 'fx-veil'; cv.setAttribute('aria-hidden', 'true');
+  const g = cv.getContext('2d'); if (!g) return null;
+  let dpr = 1, W = 0, H = 0, raf = 0;
+  function fit() { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function start(draw, ms) {
+    cancelAnimationFrame(raf); if (!cv.isConnected) document.body.appendChild(cv); fit();
+    const t0 = performance.now(); let cut = 0;
+    const skip = () => { if (!cut) cut = performance.now(); };
+    const evs = ['pointerdown', 'wheel', 'keydown', 'touchstart'];
+    evs.forEach(e => addEventListener(e, skip, { passive: true, once: true }));
+    (function loop(now) {
+      let t = (now - t0) / ms;
+      if (cut) t = Math.max(t, 0.72 + (now - cut) / 260 * 0.28);        // quem toca ou rola pula para o fim
+      if (t >= 1) { g.clearRect(0, 0, W, H); cv.remove(); evs.forEach(e => removeEventListener(e, skip)); return; }
+      g.clearRect(0, 0, W, H); draw(g, t, W, H); raf = requestAnimationFrame(loop);
+    })(t0);
+  }
+  return { start };
+})();
+
+async function introK8() {
+  if (!veil || (location.hash && location.hash !== '#inicio')) return;
+  try { if (sessionStorage.getItem('k8intro')) return; sessionStorage.setItem('k8intro', '1'); } catch { return; }
+  try { await Promise.race([document.fonts.load('800 200px Sora'), new Promise(r => setTimeout(r, 500))]); } catch { /* segue */ }
+  const W = innerWidth, H = innerHeight, size = Math.min(W * 0.5, H * 0.42, 420);
+  const c = document.createElement('canvas'); c.width = Math.ceil(size * 1.8); c.height = Math.ceil(size * 1.2);
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.font = `800 ${size}px Sora, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+  x.fillText('K8', c.width / 2, c.height / 2 + size * 0.04);
+  const d = x.getImageData(0, 0, c.width, c.height).data, pts = [], step = W < 768 ? 5 : 4;
+  for (let yy = 0; yy < c.height; yy += step) for (let xx = 0; xx < c.width; xx += step) if (d[(yy * c.width + xx) * 4 + 3] > 128) {
+    const tx = W / 2 - c.width / 2 + xx + (Math.random() - 0.5) * step, ty = H / 2 - c.height / 2 + yy + (Math.random() - 0.5) * step, a = Math.random() * 6.283, r = Math.max(W, H) * (0.55 + Math.random() * 0.5);
+    pts.push({ tx, ty, sx: W / 2 + Math.cos(a) * r, sy: H / 2 + Math.sin(a) * r, a, k: Math.random(), s: 1.1 + Math.random() * 1.7 });
+  }
+  if (!pts.length) return;
+  const ease = v => 1 - Math.pow(1 - v, 3);
+  veil.start((g, t, w, h) => {
+    const inn = ease(clamp(t / 0.5, 0, 1)), out = clamp((t - 0.72) / 0.28, 0, 1), o2 = out * out;
+    g.fillStyle = `rgba(5,7,13,${(0.9 * clamp(t / 0.12, 0, 1) * (1 - out)).toFixed(3)})`; g.fillRect(0, 0, w, h);
+    for (const p of pts) {
+      const li = ease(clamp((inn - p.k * 0.35) / 0.65, 0, 1));
+      let px = lerp(p.sx, p.tx, li), py = lerp(p.sy, p.ty, li);
+      const far = Math.max(w, h) * 0.9 * o2 * (0.4 + p.k);
+      px += Math.cos(p.a) * far; py += Math.sin(p.a) * far;
+      g.fillStyle = p.k > 0.6 ? `rgba(191,208,255,${(1 - out).toFixed(3)})` : `rgba(76,123,255,${(1 - out).toFixed(3)})`;
+      g.fillRect(px, py, p.s, p.s);
+    }
+  }, 2100);
+}
+introK8();
+
+// ao abrir a página de um app, uma onda de pontos na cor dele atravessa a tela
+let lastTap = { x: innerWidth / 2, y: innerHeight / 2 };
+addEventListener('pointerdown', e => { lastTap = { x: e.clientX, y: e.clientY }; }, { passive: true });
+let firstView = true;
+document.addEventListener('k8:view', () => {
+  if (firstView) { firstView = false; return; }
+  if (!veil) return;
+  const m = /^#app-(.+)$/.exec(location.hash); if (!m) return;
+  const app = (window.K8?.apps || []).find(a => a.id === m[1]); if (!app) return;
+  const n = innerWidth < 768 ? 420 : 900, ox = lastTap.x, oy = lastTap.y, R = Math.hypot(innerWidth, innerHeight);
+  const ps = Array.from({ length: n }, () => ({ a: Math.random() * 6.283, v: 0.35 + Math.random() * 0.75, s: 1.4 + Math.random() * 3, k: Math.random() }));
+  veil.start((g, t) => {
+    const e = 1 - Math.pow(1 - t, 3);
+    g.globalAlpha = (1 - t) * 0.9;
+    for (const p of ps) {
+      const r = R * e * p.v;
+      g.fillStyle = p.k > 0.75 ? '#fff' : app.c;
+      g.fillRect(ox + Math.cos(p.a) * r, oy + Math.sin(p.a) * r, p.s, p.s);
+    }
+    g.globalAlpha = 1;
+  }, 750);
+});
+
+/* ---------- caso Lav.me: mapa de pontos com o raio de 1 km sendo analisado ---------- */
+(function casoMapa() {
+  const cv = document.getElementById('casoCv'), sec = document.getElementById('caso-lavme');
+  if (!cv || !sec) return;
+  const g = cv.getContext('2d'); if (!g) return;
+  let W = 0, H = 0, dots = [], cx = 0, cy = 0, R = 0, visible = false;
+  function build() {
+    const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const wide = W >= 900; cx = wide ? W * 0.72 : W * 0.5; cy = wide ? H * 0.5 : H * 0.74; R = Math.min(wide ? W * 0.24 : W * 0.46, H * 0.42);
+    const gap = W < 768 ? 16 : 18; dots = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let y = gap / 2; y < H; y += gap) for (let x = gap / 2; x < W; x += gap) {
+      const d = Math.hypot(x - cx, y - cy), r = rnd();
+      dots.push({ x, y, d, ang: Math.atan2(y - cy, x - cx), kind: d < R && r < 0.035 ? 1 : d < R && r < 0.09 ? 2 : 0, ph: rnd() * 6.283 });
+    }
+  }
+  function draw(now) {
+    g.clearRect(0, 0, W, H);
+    const t = now / 1000, sweep = (t * 0.9) % 6.283, ring = (t * 0.35) % 1;
+    for (const p of dots) {
+      const inside = p.d < R;
+      let diff = (sweep - p.ang) % 6.283; if (diff < 0) diff += 6.283;
+      const glow = inside ? Math.max(0, 1 - diff / 1.6) : 0;
+      const pulse = inside ? Math.max(0, 1 - Math.abs(p.d / R - ring) * 9) : 0;
+      let a = 0.07 + (inside ? 0.1 : 0) + glow * 0.55 + pulse * 0.25, s = 1.4, col = '191,208,255';
+      if (p.kind === 1) { col = '232,69,44'; a = 0.5 + glow * 0.5; s = 3.2; }
+      else if (p.kind === 2) { col = '245,158,11'; a = 0.45 + glow * 0.5; s = 2.6; }
+      else if (glow > 0.05) col = '252,211,77';
+      g.fillStyle = `rgba(${col},${Math.min(1, a).toFixed(3)})`;
+      g.beginPath(); g.arc(p.x, p.y, s * (1 + glow * 0.5), 0, 6.283); g.fill();
+    }
+    g.strokeStyle = 'rgba(252,211,77,.35)'; g.lineWidth = 1; g.setLineDash([4, 6]);
+    g.beginPath(); g.arc(cx, cy, R, 0, 6.283); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#FCD34D'; g.beginPath(); g.arc(cx, cy, 5, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(252,211,77,.25)'; g.beginPath(); g.arc(cx, cy, 5 + 9 * (0.5 + 0.5 * Math.sin(t * 2.4)), 0, 6.283); g.fill();
+  }
+  build(); addEventListener('resize', build);
+  if (reduce) { draw(1500); return; }
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !W) build(); }, { rootMargin: '80px' }).observe(sec);
+  (function loop(now) { requestAnimationFrame(loop); if (visible && !document.hidden && !sec.closest('[hidden]')) draw(now); })(0);
+})();

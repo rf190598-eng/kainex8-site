@@ -40,3 +40,6 @@ O site é escuro nos dois temas do aparelho (`color-scheme: dark`).
 - "Por dentro dos apps": tocar em Rito, Raio ou Mana destaca o celular daquele app e apaga os outros; tocar de novo volta ao modo de rolagem (dez/2026).
 - Seção "Caso real · Raio × Lav.me" logo depois: só números verdadeiros (60+ franquias, raio de 1 km, fontes públicas). Número que não dá para provar não entra (dez/2026).
 - **Manifesto em pontos** (`initManifesto` no `fx.js`): Kainos, Kairós, Nexus e K8 escritos com 16 mil pontos em 3D (7 mil no celular), que se desfazem e se refazem conforme a rolagem; o mouse empurra os pontos. Sem WebGL ou com "reduzir movimento", a seção vira uma lista simples com as três palavras. Pausa fora da tela (dez/2026).
+- **Entrada**: na primeira visita da sessão, pontos voam de fora da tela, formam "K8" e se abrem para o topo (2,1 s; qualquer toque, rolagem ou tecla pula). Só no início, nunca com "reduzir movimento" (dez/2026).
+- **Troca de página**: ao abrir um app, uma onda de pontos na cor dele sai do ponto do clique (0,75 s) (dez/2026).
+- **Caso Lav.me**: fundo com mapa de pontos, raio de 1 km tracejado e varredura que acende os pontos; vermelho = concorrente, laranja = gerador de fluxo (ilustrativo). Parado com "reduzir movimento" (dez/2026).
