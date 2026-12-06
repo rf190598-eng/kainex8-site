@@ -12,12 +12,14 @@ const CONTATO = z.object({
   ideia: limpo(2000).optional().default(""),
   origem: limpo(60).optional().default(""),
   site: z.string().max(200).optional().default(""),       // armadilha para robôs: campo escondido, gente de verdade deixa vazio
-  aceite: z.literal(true, { errorMap: () => ({ message: "Marque que leu a política de privacidade." }) })
+  aceite: z.literal(true, { error: "Marque que leu a política de privacidade." })
 });
 
 // número só com dígitos, sempre com 55 na frente (para abrir conversa no WhatsApp)
 const normalizarZap = (v) => { let d = v.replace(/\D/g, ""); if (d.length <= 11) d = "55" + d; return d; };
-const resumoIp = (ip) => crypto.createHash("sha256").update(String(process.env.SAL_IP || "k8") + "|" + String(ip || "")).digest("hex").slice(0, 16);
+// sem SAL_IP configurado, o sal é sorteado a cada subida do servidor: o resumo nunca pode ser desfeito a partir do código público
+const SAL = process.env.SAL_IP || crypto.randomBytes(24).toString("hex");
+const resumoIp = (ip) => crypto.createHash("sha256").update(SAL + "|" + String(ip || "")).digest("hex").slice(0, 16);
 
 function rotas(limite){
   const r = express.Router();

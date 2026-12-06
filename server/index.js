@@ -31,7 +31,7 @@ function criarApp(){
   app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); res.set("X-Robots-Tag", "noindex"); next(); });
   app.use("/api", require("./contato").rotas(limite));
   app.use("/api/treetop", require("./ponte").rotas());
-  app.get("/saude", async (_req, res) => { try { await db.q("select 1"); res.json({ ok: true }); } catch (_) { res.status(503).json({ ok: false }); } });
+  app.get("/saude", limite(1, 120), async (_req, res) => { try { await db.q("select 1"); res.json({ ok: true }); } catch (_) { res.status(503).json({ ok: false }); } });
   // números de WhatsApp vêm da configuração (WHATSAPP_K8="5517981702726,5517981022684")
   app.get("/api/config", (_req, res) => res.json({ whatsapp: String(process.env.WHATSAPP_K8 || "").split(",").map(s => s.replace(/\D/g, "")).map(d => d.length === 10 || d.length === 11 ? "55" + d : d).filter(d => d.length >= 12 && d.length <= 13) }));
 

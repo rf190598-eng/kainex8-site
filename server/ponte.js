@@ -85,7 +85,7 @@ function rotas(){
 
   r.post("/contatos/:id", async (req, res, next) => {
     try {
-      const d = z.object({ status: z.enum(["novo", "em_conversa", "fechado", "descartado"]), observacao: z.string().trim().max(500).optional(), quem: z.string().email().max(160) }).strict().parse(req.body || {});
+      const d = z.strictObject({ status: z.enum(["novo", "em_conversa", "fechado", "descartado"]), observacao: z.string().trim().max(500).optional(), quem: z.email().max(160) }).parse(req.body || {});
       const u = await q("update contatos set status = $2, observacao = coalesce($3, observacao), status_em = now(), status_por = $4 where id = $1 returning id",
         [Number(req.params.id) || 0, d.status, d.observacao ?? null, d.quem.toLowerCase()]);
       if (!u.rowCount) return res.status(404).json({ erro: "Contato não encontrado." });
