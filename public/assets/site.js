@@ -119,25 +119,25 @@ const gen=a=>`<div class="s" style="background:radial-gradient(120% 70% at 50% 3
 const apps=[
  {id:'vinculom',st:'beta',n:'Vinculom',l:'V',c:'#E11D48',c2:'#9F1239',g:'pessoas',s:'Relacionamentos com segurança',
   d:'Para conhecer pessoas novas com tranquilidade.'},
- {id:'rito',st:'beta',n:'Rito',l:'R',c:'#B7791F',c2:'#7A4E0E',g:'negocios',s:'Barbearias',custom:'rito',
+ {id:'rito',st:'beta',n:'Rito',l:'R',c:'#B7791F',c2:'#7A4E0E',g:'empresas',s:'Barbearias',custom:'rito',
   d:'Para barbearias cuidarem melhor dos seus clientes.'},
- {id:'mana',st:'dev',n:'Mana',l:'M',c:'#C026D3',c2:'#86198F',g:'negocios',s:'Manicure e pedicure',custom:'mana',
+ {id:'mana',st:'dev',n:'Mana',l:'M',c:'#C026D3',c2:'#86198F',g:'empresas',s:'Manicure e pedicure',custom:'mana',
   d:'Para a rotina e o crescimento das profissionais de unhas.'},
- {id:'raio',st:'uso',n:'Raio',l:'R',c:'#F59E0B',c2:'#B45309',g:'negocios',s:'Análise de ponto comercial',custom:'raio',badge:'Usado pela Lav.me',
+ {id:'raio',st:'uso',n:'Raio',l:'R',c:'#F59E0B',c2:'#B45309',g:'empresas',s:'Análise de ponto comercial',custom:'raio',badge:'Usado pela Lav.me',
   d:'Para escolher com dados onde abrir um negócio.'},
- {id:'gabi-personal',st:'uso',n:'Gabi Personal',l:'G',c:'#C98A7A',c2:'#7A4A3F',g:'negocios',s:'Personal trainers',
-  d:'Para personal trainers acompanharem os seus alunos.'},
- {id:'fitfaith',st:'uso',n:'FitFaith',l:'F',c:'#EA580C',c2:'#9A3412',g:'negocios',s:'Academias',
+ {id:'gabi-personal',st:'uso',n:'Gabi Personal',l:'G',c:'#C98A7A',c2:'#7A4A3F',g:'empresas',s:'Personal trainer',caso:1,badge:'Caso de cliente',
+  d:'A história de como a personal Gabi organizou alunos, treinos e avisos.'},
+ {id:'fitfaith',st:'uso',n:'FitFaith',l:'F',c:'#EA580C',c2:'#9A3412',g:'empresas',s:'Academias',
   d:'O app da academia, com a marca dela.'},
- {id:'agrointel',st:'uso',n:'AGROINTEL',l:'A',c:'#3F7D3A',c2:'#1F4D1C',g:'negocios',s:'Agronegócio',
+ {id:'agrointel',st:'uso',n:'AGROINTEL',l:'A',c:'#3F7D3A',c2:'#1F4D1C',g:'empresas',s:'Agronegócio',
   d:'Para o agrônomo consultor e as cooperativas.'},
- {id:'lance-gov',st:'dev',n:'Lance Gov',l:'L',c:'#0F766E',c2:'#134E4A',g:'negocios',s:'Licitações públicas',
+ {id:'lance-gov',st:'dev',n:'Lance Gov',l:'L',c:'#0F766E',c2:'#134E4A',g:'empresas',s:'Licitações públicas',
   d:'Para empresas que participam de licitações.'},
  {id:'rastroon',st:'dev',n:'rastroon',l:'r',c:'#7C3AED',c2:'#4C1D95',g:'pessoas',s:'Família',
   d:'Para a família saber que todos chegaram bem.'},
- {id:'caminho',st:'uso',n:'Caminho',l:'C',c:'#0284C7',c2:'#0C4A6E',g:'fe',s:'Fé',
+ {id:'caminho',st:'uso',n:'Caminho',l:'C',c:'#0284C7',c2:'#0C4A6E',g:'pessoas',s:'Fé',
   d:'Um conselheiro diário para a vida com Deus.'},
- {id:'aurea',st:'uso',n:'Áurea',l:'Á',c:'#A16207',c2:'#713F12',g:'fe',s:'Mentoria com IA',
+ {id:'aurea',st:'uso',n:'Áurea',l:'Á',c:'#A16207',c2:'#713F12',g:'pessoas',s:'Mentoria com IA',
   d:'Mentoria para várias áreas da vida.'}
 ];
 const screen=a=>a.custom?SCREENS[a.custom]():gen(a);
@@ -145,11 +145,12 @@ document.querySelectorAll('[data-screen]').forEach(el=>el.outerHTML=SCREENS[el.d
 
 /* ---------- cards ---------- */
 const ST={uso:['Em uso','uso'],beta:['Beta','beta'],dev:['Em desenvolvimento','dev']};
+const pub=a=>`<span class="pub">${a.g==='empresas'?'Para empresas':'Para você'}</span>`;
 const stb=a=>a.st?`<span class="st st-${ST[a.st][1]}"><i></i>${ST[a.st][0]}</span>`:'';
-const card=a=>`<a class="app tilt" href="#app-${a.id}" data-g="${a.g}" style="--c:${a.c}"><div class="top"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s}</div></div></div><p>${a.d}</p><div class="more"><span>Ver o app</span>${stb(a)}${a.badge?`<span class="badge">${a.badge}</span>`:''}</div></a>`;
+const card=a=>`<a class="app tilt" href="#app-${a.id}" data-g="${a.g}" style="--c:${a.c}"><div class="top"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s} · ${a.g==='empresas'?'Para empresas':'Para você'}</div></div></div><p>${a.d}</p><div class="more"><span>Ver o app</span>${stb(a)}${a.badge?`<span class="badge">${a.badge}</span>`:''}</div></a>`;
 /* anel 3D, faixa corrida, pilha de logos e etiquetas do Nexus (o movimento fica no fx.js) */
 const ring=document.getElementById('ring');
-if(ring)ring.innerHTML=apps.map((a,i)=>`<a class="rc" role="listitem" href="#app-${a.id}" data-i="${i}" style="--c:${a.c}"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s}</div></div><p>${a.d}</p>${stb(a)}<span class="go">Ver o app ${ic('grow',16)}</span></a>`).join('');
+if(ring)ring.innerHTML=apps.map((a,i)=>`<a class="rc" role="listitem" href="#app-${a.id}" data-i="${i}" style="--c:${a.c}"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s} · ${a.g==='empresas'?'Para empresas':'Para você'}</div></div><p>${a.d}</p>${stb(a)}<span class="go">Ver o app ${ic('grow',16)}</span></a>`).join('');
 const mq=document.getElementById('marquee');
 if(mq){const one=apps.map(a=>`<span>${a.n}<img src="/assets/img/k8-1.png" alt="" width="30" height="28"></span>`).join('')+`<span><em>Soluções em apps</em><img src="/assets/img/k8-1.png" alt="" width="30" height="28"></span>`;mq.innerHTML=one+one}
 const sl=document.getElementById('stackLogos');
@@ -158,7 +159,7 @@ const nt=document.getElementById('nexusTags');
 if(nt)nt.innerHTML=apps.map(a=>`<li><i style="background:${a.c};color:${a.c}"></i>${a.n}</li>`).join('');
 window.K8={apps};
 const ag=document.getElementById('appsGrid');ag.innerHTML=apps.map(card).join('');
-const cats=[['todos','Todos'],['negocios','Negócios'],['pessoas','Pessoas e família'],['fe','Fé e desenvolvimento']];
+const cats=[['todos','Todos'],['empresas','Para empresas'],['pessoas','Para você']];
 const chips=document.getElementById('chips');
 chips.innerHTML=cats.map((c,i)=>`<button type="button" class="chip" data-c="${c[0]}" aria-pressed="${i===0}">${c[1]}</button>`).join('');
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
@@ -183,7 +184,7 @@ document.getElementById('diff').innerHTML=diffs.map(d=>`<div class="box"><div cl
 
 /* ---------- contato ---------- */
 const sel=document.getElementById('tipo');
-sel.innerHTML=['Criar um app sob medida',...apps.map(a=>'Conhecer o '+a.n),'Parceria ou revenda'].map(o=>`<option>${o}</option>`).join('');
+sel.innerHTML=['Criar um app sob medida',...apps.filter(a=>!a.caso).map(a=>'Conhecer o '+a.n),'Parceria ou revenda'].map(o=>`<option>${o}</option>`).join('');
 const f=document.getElementById('f'),out=document.getElementById('out'),err=document.getElementById('err');
 let zaps=[];
 const fmtZap=n=>{const d=n.replace(/^55/,'');return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d};
@@ -219,7 +220,29 @@ document.getElementById('fnav').innerHTML=[['inicio','Início'],['apps','Apps'],
 const lavme=`<div class="proof"><div class="lv"><svg width="200" height="200" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><circle cx="12" cy="13" r="5"/><circle cx="12" cy="13" r="2.4"/><path d="M7 5.5h2"/></svg><span>Na prática</span><b>Lav.me</b><span>Rede de lavanderias autosserviço</span></div>
  <div class="tx"><h3 style="font-size:24px">O Raio ajudou a Lav.me a escolher onde crescer</h3><p>A rede usa o Raio para decidir com dados onde abrir as próximas unidades.</p></div></div>`;
 const appView=document.getElementById('v-app');
+const gabiStory=a=>`<section class="band ahero story-hero" style="background:radial-gradient(800px 520px at 78% 45%,color-mix(in srgb,${a.c} 38%,transparent),transparent 65%),radial-gradient(900px 500px at 10% 100%,rgba(29,78,216,.14),transparent 60%),var(--bg)">
+  <div class="wrap"><div class="txt">
+   <a class="back" href="#apps">${ic('list',18)} Todos os apps</a>
+   <div class="id"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h1 class="reveal-words">${a.n}</h1><div class="seg">${a.s} <span class="badge">Caso de cliente</span> ${stb(a)}</div></div></div>
+   <p class="lead" style="font-size:19px">A Gabi é personal trainer. Ela precisava de um jeito de organizar as alunas, os treinos e os avisos do dia a dia. A Kainex8 criou um app só para ela, com a marca dela.</p>
+   <div class="ctas"><a class="btn pri" href="#contato" data-magnet>Quero um app assim para o meu negócio</a></div>
+  </div>
+  <div class="story-mark" aria-hidden="true"><div class="sm-ring"></div><div class="sm-ring r2"></div><div class="logo sm-logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div></div>
+ </div></section>
+ <section class="band"><div class="wrap">
+  <h2 class="reveal-words">O que mudou na rotina da Gabi</h2>
+  <div class="story">
+   <article class="st-col antes"><span class="st-tag">Antes</span><h3>Tudo espalhado</h3>
+    <ul><li>Os treinos iam pelo WhatsApp, misturados com as conversas.</li><li>O aplicativo que ela usava era confuso e difícil de mexer.</li><li>Horários, avisos de treino e pagamentos ficavam na cabeça ou em anotações soltas.</li></ul></article>
+   <div class="st-arrow" aria-hidden="true">${ic('grow',26)}</div>
+   <article class="st-col depois" style="--c:${a.c}"><span class="st-tag">Depois</span><h3>Tudo em um lugar, do jeito dela</h3>
+    <ul><li>Alunas, treinos e agenda organizados, cada coisa na sua aba.</li><li>O app avisa a Gabi na hora certa: o próximo treino, quem precisa de atenção e o que está para vencer.</li><li>As alunas recebem o treino no celular, com a marca Gabi Personal.</li></ul></article>
+  </div>
+  <p class="note">App em uso pela Gabi desde dezembro de 2026. Ele é dela: por isso não mostramos as telas.</p>
+ </div></section>
+ <section class="final"><div class="final-glow" aria-hidden="true"></div><div class="wrap final-in"><h2>Seu negócio também está espalhado?</h2><p class="lead">Conte como é a sua rotina. A gente mostra o que um app feito para você pode organizar.</p><a class="btn pri lg" href="#contato" data-magnet>Marcar uma conversa</a></div></section>`;
 function renderApp(a){
+ if(a.caso){appView.innerHTML=gabiStory(a);fit();return}
  appView.innerHTML=`<section class="band ahero" style="background:radial-gradient(800px 520px at 78% 45%,color-mix(in srgb,${a.c} 40%,transparent),transparent 65%),radial-gradient(900px 500px at 10% 100%,rgba(29,78,216,.14),transparent 60%),var(--bg)">
   <div class="wrap"><div class="txt">
    <a class="back" href="#apps">${ic('list',18)} Todos os apps</a>
