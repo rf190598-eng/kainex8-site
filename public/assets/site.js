@@ -112,7 +112,7 @@ const gen=a=>`<div class="s" style="background:radial-gradient(120% 70% at 50% 3
   <div style="font:800 22px Sora,sans-serif;letter-spacing:-.02em">${a.n}</div>
   <div style="font-size:11px;opacity:.8">${a.s}</div>
  </div>
- <div style="padding:0 22px 26px;text-align:center;font-size:10px;opacity:.75">Apresentação em conversa com a Kainex8</div>
+ 
 </div>`;
 
 /* ---------- dados dos apps ---------- */
@@ -147,10 +147,10 @@ document.querySelectorAll('[data-screen]').forEach(el=>el.outerHTML=SCREENS[el.d
 const ST={uso:['Em uso','uso'],beta:['Beta','beta'],dev:['Em desenvolvimento','dev']};
 const pub=a=>`<span class="pub">${a.g==='empresas'?'Para empresas':'Para você'}</span>`;
 const stb=a=>a.st?`<span class="st st-${ST[a.st][1]}"><i></i>${ST[a.st][0]}</span>`:'';
-const card=a=>`<a class="app tilt" href="#app-${a.id}" data-g="${a.g}" style="--c:${a.c}"><div class="top"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s} · ${a.g==='empresas'?'Para empresas':'Para você'}</div></div></div><p>${a.d}</p><div class="more"><span>Ver o app</span>${stb(a)}${a.badge?`<span class="badge">${a.badge}</span>`:''}</div></a>`;
+const card=a=>`<a class="app tilt" href="#app-${a.id}" data-g="${a.g}" style="--c:${a.c}"><div class="top"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s} · ${a.g==='empresas'?'Para empresas':'Para você'}</div></div></div><p>${a.d}</p><div class="more"><span>${a.caso?'Ver a história':'Ver o app'}</span>${stb(a)}${a.badge?`<span class="badge">${a.badge}</span>`:''}</div></a>`;
 /* anel 3D, faixa corrida, pilha de logos e etiquetas do Nexus (o movimento fica no fx.js) */
 const ring=document.getElementById('ring');
-if(ring)ring.innerHTML=apps.map((a,i)=>`<a class="rc" role="listitem" href="#app-${a.id}" data-i="${i}" style="--c:${a.c}"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s} · ${a.g==='empresas'?'Para empresas':'Para você'}</div></div><p>${a.d}</p>${stb(a)}<span class="go">Ver o app ${ic('grow',16)}</span></a>`).join('');
+if(ring)ring.innerHTML=apps.map((a,i)=>`<a class="rc" role="listitem" href="#app-${a.id}" data-i="${i}" style="--c:${a.c}"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h3>${a.n}</h3><div class="seg">${a.s} · ${a.g==='empresas'?'Para empresas':'Para você'}</div></div><p>${a.d}</p>${stb(a)}<span class="go">${a.caso?'Ver a história':'Ver o app'} ${ic('grow',16)}</span></a>`).join('');
 const mq=document.getElementById('marquee');
 if(mq){const one=apps.map(a=>`<span>${a.n}<img src="/assets/img/k8-1.png" alt="" width="30" height="28"></span>`).join('')+`<span><em>Soluções em apps</em><img src="/assets/img/k8-1.png" alt="" width="30" height="28"></span>`;mq.innerHTML=one+one}
 const sl=document.getElementById('stackLogos');
@@ -172,19 +172,19 @@ const steps=[
  ['pen','Protótipo','Você vê cores, telas e caminhos em um demo clicável antes do desenvolvimento.'],
  ['code','Desenvolvimento','Código próprio, banco de dados dedicado e infraestrutura em nuvem, com reuniões de acompanhamento.'],
  ['shield','Testes e segurança','Todos os apps são testados e revisados pela nossa equipe de desenvolvedores sênior antes do lançamento.'],
- ['rocket','Lançamento','Publicação na web e, quando o projeto pede, na Play Store e na App Store, com a sua marca na frente.'],
+ ['rocket','Lançamento','O app vai ao ar na web, funcionando no celular e no computador, com a sua marca na frente.'],
  ['grow','Evolução','Se você quiser, o app continua evoluindo conforme o uso e o feedback dos seus clientes.']];
 document.querySelectorAll('[data-proc]').forEach(el=>{el.innerHTML='<span class="trail" aria-hidden="true"><i></i></span>'+steps.map(s=>`<li><div class="dot" aria-hidden="true">${ic(s[0])}</div><div><h3>${s[1]}</h3><p>${s[2]}</p></div></li>`).join('')});
 const diffs=[
  ['talk','Tudo personalizado','Nada de pacote pronto. Cada projeto nasce de reuniões com o cliente e segue o jeito do seu negócio.'],
  ['bot','Inteligência artificial de verdade','Assistentes que conversam, orientam e trabalham pelo usuário dentro do app.'],
- ['star','A sua marca, não a nossa','Em apps como Rito e AGROINTEL, cada cliente entra com logo, nome e cores próprios.'],
+ ['star','A sua marca, não a nossa','Nos apps feitos para empresas, como o Rito, cada cliente entra com o próprio logo, nome e cores.'],
  ['shield','Segurança desde o primeiro dia','Revisão da nossa equipe de desenvolvedores sênior, verificação de identidade onde faz sentido e dados de cada cliente protegidos e separados.']];
 document.getElementById('diff').innerHTML=diffs.map(d=>`<div class="box"><div class="ic">${ic(d[0])}</div><div><h3 style="margin-bottom:8px">${d[1]}</h3><p>${d[2]}</p></div></div>`).join('');
 
 /* ---------- contato ---------- */
 const sel=document.getElementById('tipo');
-sel.innerHTML=['Criar um app sob medida',...apps.filter(a=>!a.caso).map(a=>'Conhecer o '+a.n),'Parceria ou revenda'].map(o=>`<option>${o}</option>`).join('');
+sel.innerHTML=['Criar um app sob medida',...apps.filter(a=>!a.caso).map(a=>'Conhecer o app '+a.n),'Parceria ou revenda'].map(o=>`<option>${o}</option>`).join('');
 const f=document.getElementById('f'),out=document.getElementById('out'),err=document.getElementById('err');
 let zaps=[];
 const fmtZap=n=>{const d=n.replace(/^55/,'');return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d};
@@ -241,6 +241,8 @@ const gabiStory=a=>`<section class="band ahero story-hero" style="background:rad
   <p class="note">App em uso pela Gabi desde dezembro de 2026. Ele é dela: por isso não mostramos as telas.</p>
  </div></section>
  <section class="final"><div class="final-glow" aria-hidden="true"></div><div class="wrap final-in"><h2>Seu negócio também está espalhado?</h2><p class="lead">Conte como é a sua rotina. A gente mostra o que um app feito para você pode organizar.</p><a class="btn pri lg" href="#contato" data-magnet>Marcar uma conversa</a></div></section>`;
+const talkTitle=a=>a.g==='empresas'?`Quer conhecer o app ${a.n}?`:a.st==='dev'?`Quer saber quando o app ${a.n} abrir?`:`Quer usar o app ${a.n}?`;
+const talkText=a=>a.g==='empresas'?'Mostramos o app em uma conversa, com calma, e entendemos se ele faz sentido para o seu negócio.':a.st==='dev'?'Ele ainda está em construção. Deixe o seu contato e a gente avisa quando abrir.':'Fale com a gente e a gente te conta como começar a usar.';
 function renderApp(a){
  if(a.caso){appView.innerHTML=gabiStory(a);fit();return}
  appView.innerHTML=`<section class="band ahero" style="background:radial-gradient(800px 520px at 78% 45%,color-mix(in srgb,${a.c} 40%,transparent),transparent 65%),radial-gradient(900px 500px at 10% 100%,rgba(29,78,216,.14),transparent 60%),var(--bg)">
@@ -248,19 +250,19 @@ function renderApp(a){
    <a class="back" href="#apps">${ic('list',18)} Todos os apps</a>
    <div class="id"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h1 class="reveal-words">${a.n}</h1><div class="seg">${a.s} ${stb(a)}</div></div></div>
    <p class="lead" style="font-size:18px">${a.d}</p>
-   <div class="ctas"><a class="btn pri" href="#contato" data-want="${a.n}">Quero conhecer o ${a.n}</a></div>
+   <div class="ctas"><a class="btn pri" href="#contato" data-want="${a.n}">${a.g==='empresas'?'Quero conhecer o app '+a.n:a.st==='dev'?'Quero ser avisado':'Quero usar o app '+a.n}</a></div>
    ${a.custom?'<p class="note">Tela ilustrativa.</p>':''}
   </div>
   <div class="stage" data-w="300" data-h="560" aria-hidden="true"><div class="lift tilt-follow"><div class="rig" style="width:300px;height:560px"><div class="ph" style="left:25px;bottom:-30px"><div class="island"></div>${screen(a)}</div></div></div><div class="floor" style="background:radial-gradient(closest-side,color-mix(in srgb,${a.c} 55%,transparent),transparent)"></div></div>
  </div></section>
  <section class="band"><div class="wrap">
-  <div class="talk"><div><h2 class="reveal-words">Quer conhecer o ${a.n} por dentro?</h2><p class="lead">Mostramos o app em uma conversa, com calma, e entendemos se ele faz sentido para você.</p></div><a class="btn pri" href="#contato" data-magnet>Marcar uma conversa</a></div>
+  <div class="talk"><div><h2 class="reveal-words">${talkTitle(a)}</h2><p class="lead">${talkText(a)}</p></div><a class="btn pri" href="#contato" data-magnet>Marcar uma conversa</a></div>
   ${a.id==='raio'?lavme:''}
  </div></section>
  <section class="band" style="padding-top:0"><div class="wrap"><h3>Outros apps da Kainex8</h3>
   <div class="others">${apps.filter(o=>o!==a).map(o=>`<a href="#app-${o.id}"><span class="logo" style="background:linear-gradient(140deg,${o.c},${o.c2})">${o.l}</span>${o.n}</a>`).join('')}</div>
  </div></section>`;
- appView.querySelector('[data-want]').addEventListener('click',()=>{const o=[...sel.options].find(x=>x.text==='Conhecer o '+a.n);if(o)sel.value=o.text});
+ appView.querySelector('[data-want]').addEventListener('click',()=>{const o=[...sel.options].find(x=>x.text==='Conhecer o app '+a.n);if(o)sel.value=o.text});
  fit();
 }
 

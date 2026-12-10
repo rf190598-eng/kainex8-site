@@ -474,3 +474,5 @@ body.dark{background:radial-gradient(700px 400px at 50% 40%,rgba(29,78,216,.3),t
 .st-arrow{display:grid;place-items:center;color:var(--royal2)}
 @media(max-width:900px){.story{grid-template-columns:minmax(0,1fr)}.st-arrow{transform:rotate(90deg);height:30px}.story-mark{height:240px}}
 @media (prefers-reduced-motion:reduce){.sm-logo,.sm-ring{animation:none}}
+
+.caso-num.one{grid-template-columns:minmax(0,1fr);max-width:420px}
