@@ -375,7 +375,7 @@ body.dark{background:radial-gradient(700px 400px at 50% 40%,rgba(29,78,216,.3),t
  .ring-stage{height:430px}
  .ring{width:250px;height:380px;margin-left:-125px}
  .ring-ctrl .btn{margin-left:0;width:100%}
- .hero{min-height:auto;padding-top:56px}
+ .hero{min-height:auto;padding-top:min(44svh,380px)}
  .nexus-static{top:16%;right:-45vw;width:125vw}
  .scrollcue{display:none}
 }

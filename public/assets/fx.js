@@ -1,6 +1,6 @@
 /* Kainex8 — efeitos (fx.js)
    Tudo aqui é enfeite: se algo falhar, o site continua funcionando pelo site.js.
-   - Nexus 3D (three.js, só em telas >= 768px, com WebGL e sem "reduzir movimento")
+   - Nexus 3D (three.js; no celular roda numa versão leve; precisa de WebGL e sem "reduzir movimento")
    - títulos revelados palavra por palavra, barra de progresso
    - painéis que inclinam e acendem sob o mouse, botões magnéticos
    - celulares que se levantam na rolagem, anel 3D de apps, caminho que se desenha
@@ -60,6 +60,24 @@ function bindTilt() {
       el.style.transition = '';
       el.style.transform = '';
     });
+  });
+}
+
+/* ---------- no toque: o cartão afunda e inclina para o lado tocado ---------- */
+function bindPress() {
+  if (fine || reduce) return;
+  $$('.tilt:not([data-press]), .app:not([data-press])').forEach(el => {
+    el.dataset.press = '1';
+    el.addEventListener('pointerdown', e => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.transition = 'transform 160ms cubic-bezier(.23,1,.32,1)';
+      el.dataset.base = el.dataset.base ?? (el.style.transform || '');
+      el.style.transform = `${el.dataset.base} perspective(900px) rotateX(${(0.5 - y) * 8}deg) rotateY(${(x - 0.5) * 8}deg) scale(.98)`;
+      el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    }, { passive: true });
+    const up = () => { el.style.transition = 'transform 420ms cubic-bezier(.23,1,.32,1)'; el.style.transform = el.dataset.base || ''; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
   });
 }
 
@@ -228,13 +246,14 @@ if (ringStage) new IntersectionObserver(es => { inRing = es[0].isIntersecting; }
 /* ---------- Nexus 3D ---------- */
 async function nexus() {
   const box = document.querySelector('.nexus'); const canvas = document.getElementById('nexus');
-  if (!box || !canvas || reduce || innerWidth < 768) return;
+  if (!box || !canvas || reduce) return;
+  const small = innerWidth < 768;
   try { const t = document.createElement('canvas'); if (!(t.getContext('webgl2') || t.getContext('webgl'))) return; } catch { return; }
   let THREE;
   try { THREE = await import('/vendor/three.module.min.js'); } catch { return; }
   const apps = window.K8?.apps || [];
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
@@ -301,7 +320,7 @@ async function nexus() {
   rig.add(links);
 
   // poeira estelar
-  const N = innerWidth > 1400 ? 1400 : 900; const sp = new Float32Array(N * 3);
+  const N = small ? 520 : innerWidth > 1400 ? 1400 : 900; const sp = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     const r = 3.5 + Math.random() * 9, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
     sp.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.6, r * Math.sin(ph) * Math.sin(th)], i * 3);
@@ -319,19 +338,32 @@ async function nexus() {
   // etiquetas HTML presas às luzes
   const tags = $$('#nexusTags li');
 
-  let textEdge = 0, W = 0, H = 0, mx = 0, my = 0, tmx = 0, tmy = 0, running = true, heroVisible = true;
+  let textEdge = 0, textTop = 0, wideNow = true, W = 0, H = 0, mx = 0, my = 0, tmx = 0, tmy = 0, running = true, heroVisible = true;
   const hero = document.querySelector('.hero');
   function size() {
     W = box.clientWidth; H = box.clientHeight; if (!W || !H) return;
     renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
-    const ht = document.querySelector('.hero-txt'); textEdge = ht ? ht.getBoundingClientRect().right - box.getBoundingClientRect().left + 10 : 0;
-    const ar = W / H, wide = ar > 1.0;
+    const ht = document.querySelector('.hero-txt'), br = box.getBoundingClientRect();
+    textEdge = ht ? ht.getBoundingClientRect().right - br.left + 10 : 0;
+    textTop = ht ? ht.getBoundingClientRect().top - br.top : H;
+    const ar = W / H, wide = ar > 1.0; wideNow = wide;
+    // em pé (celular): o núcleo fica no alto da tela, acima do título
+    const halfH = 9 * Math.tan(19 * Math.PI / 180);
+    const topY = clamp(((textTop || H * 0.45) * 0.5) / H, 0.16, 0.3);
     world.position.x = wide ? Math.min(3.6, ar * 2.1) : 0;
-    world.position.y = wide ? 0.25 : 1.8;
-    world.scale.setScalar(wide ? (ar < 1.35 ? 0.66 : 0.86) : 0.7);
+    world.position.y = wide ? 0.25 : (0.5 - topY) * 2 * halfH;
+    world.scale.setScalar(wide ? (ar < 1.35 ? 0.66 : 0.86) : clamp(ar * 0.82, 0.42, 0.6));
   }
   new ResizeObserver(size).observe(box); size();
-  addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - 0.5; tmy = e.clientY / innerHeight - 0.5; }, { passive: true });
+  addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - 0.5; tmy = e.clientY / innerHeight - 0.5; touchT = performance.now(); }, { passive: true });
+  // celular: inclinar o aparelho mexe a cena (Android libera direto; no iPhone fica o balanço automático)
+  let gyro = false, touchT = -1e9;
+  if (!fine && 'DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+    addEventListener('deviceorientation', e => {
+      if (e.gamma == null) return; gyro = true;
+      tmx = clamp(e.gamma / 40, -0.6, 0.6); tmy = clamp((e.beta - 45) / 50, -0.5, 0.5);
+    }, { passive: true });
+  }
   new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; }).observe(hero);
   document.addEventListener('visibilitychange', () => { running = !document.hidden; });
 
@@ -342,6 +374,7 @@ async function nexus() {
     const view = visibleView();
     if (!running || !heroVisible || !view || view.id !== 'v-inicio') return;
     const t = clock.getElapsedTime();
+    if (!fine && !gyro && performance.now() - touchT > 2500) { tmx = Math.sin(t * 0.35) * 0.32; tmy = Math.cos(t * 0.27) * 0.16; }
     mx = lerp(mx, tmx, 0.05); my = lerp(my, tmy, 0.05);
     const s = clamp(scrollY / Math.max(1, hero.offsetHeight), 0, 1);
 
@@ -360,7 +393,7 @@ async function nexus() {
     stars.rotation.y = t * 0.012;
 
     rig.rotation.y = mx * 0.6 + s * 0.9; rig.rotation.x = my * 0.35 - s * 0.25;
-    camera.position.z = 9 - s * 2.2; camera.position.y = 0.4 + s * 0.6; camera.lookAt(world.position.x * 0.35, world.position.y * 0.3, 0);
+    camera.position.z = 9 - s * 2.2; camera.position.y = 0.4 + s * 0.6; if (wideNow) camera.lookAt(world.position.x * 0.35, world.position.y * 0.3, 0); else camera.lookAt(0, camera.position.y, 0);
     mouseLight.position.set(world.position.x + mx * 8, -my * 6, 4);
     renderer.render(scene, camera);
 
@@ -372,7 +405,7 @@ async function nexus() {
       v.project(camera);
       const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
       li.style.transform = `translate3d(${(x + 14).toFixed(1)}px,${(y - 12).toFixed(1)}px,0)`;
-      const overText = W / H > 1.0 && x < textEdge && y > H * 0.15;
+      const overText = wideNow ? (x < textEdge && y > H * 0.15) : (y > textTop - 16);
       li.style.opacity = (behind || overText) ? '0' : (1 - s * 1.4).toFixed(2);
       const dim = overText ? 0.25 : 1; n.k = lerp(n.k ?? 1, dim, 0.12); n.m.scale.setScalar(0.55 + 0.45 * n.k); n.m.children[0].material.opacity = 0.95 * n.k;
     });
@@ -382,7 +415,7 @@ async function nexus() {
 
 /* ---------- ligar tudo ---------- */
 function scan() {
-  splitWords(); bindTilt(); bindMagnet(); layoutRing();
+  splitWords(); bindTilt(); bindPress(); bindMagnet(); layoutRing();
   followEl = (fine && !reduce) ? document.querySelector('.view:not([hidden]) .tilt-follow') : null;
 }
 document.addEventListener('k8:view', () => setTimeout(scan, 0));
