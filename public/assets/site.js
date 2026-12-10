@@ -105,73 +105,40 @@ mana:()=>`<div class="s" style="background:#FFF6F8;color:#2B1220;--tba:#BE185D;-
 </div>`};
 
 /* tela genérica bonita para os demais apps */
-const gen=a=>{const g=a.scr;return `<div class="s" style="background:${g.bg||'#fff'};color:${g.ink||'#12151C'};--tba:${a.c};--tbb:${g.bg||'#fff'};--tbl:${g.tl||'#EEF0F4'};--tbc:${g.tc||'#8A93A6'}">
- ${sbar(g.ink||'#12151C')}
- <div style="padding:8px 16px 2px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:9.5px;opacity:.6">${g.k}</div><div style="font:700 16px Sora,sans-serif">${a.n}</div></div>${av(a.l,a.c,a.c2)}</div>
- <div style="margin:10px 14px;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(140deg,${a.c},${a.c2});position:relative;overflow:hidden">
-  <svg width="120" height="120" viewBox="0 0 120 120" style="position:absolute;right:-30px;top:-30px;opacity:.18"><circle cx="60" cy="60" r="58" fill="none" stroke="#fff" stroke-width="14"/></svg>
-  <div style="font-size:9px;opacity:.85">${g.t}</div><div style="font:800 17px Sora,sans-serif;margin:3px 0">${g.v}</div><div style="font-size:9.5px;opacity:.85">${g.s}</div>
-  ${g.btn?`<div style="margin-top:9px;display:inline-block;background:#fff;color:${a.c2};font:600 9px Inter,sans-serif;padding:5px 10px;border-radius:9px">${g.btn}</div>`:''}
+const gen=a=>`<div class="s" style="background:radial-gradient(120% 70% at 50% 30%,${a.c} 0%,${a.c2} 55%,#05070D 100%);color:#fff;--tbb:transparent">
+ ${sbar('#ffffff')}
+ <div style="flex:1;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:0 22px">
+  <div style="width:86px;height:86px;border-radius:26px;display:grid;place-items:center;font:800 40px Sora,sans-serif;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -12px rgba(0,0,0,.6)">${a.l}</div>
+  <div style="font:800 22px Sora,sans-serif;letter-spacing:-.02em">${a.n}</div>
+  <div style="font-size:11px;opacity:.8">${a.s}</div>
  </div>
- <div style="padding:2px 16px 6px;font:700 11px Inter,sans-serif">${g.h}</div>
- ${g.rows.map(r=>`<div style="display:flex;align-items:center;gap:9px;margin:0 14px 7px;padding:9px;border-radius:13px;background:${g.rb||'#F5F7FB'}"><div style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,${a.c} 16%,transparent);color:${a.c}">${ic(r[3]||'star',14)}</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:10.5px">${r[0]}</div><div style="font-size:9px;opacity:.6">${r[1]}</div></div><span style="font:600 8.5px Inter,sans-serif;padding:3px 7px;border-radius:20px;background:color-mix(in srgb,${a.c} 14%,transparent);color:${g.tg||a.c};white-space:nowrap">${r[2]}</span></div>`).join('')}
- ${tabbar(g.tabs,0)}
-</div>`};
+ <div style="padding:0 22px 26px;text-align:center;font-size:10px;opacity:.75">Apresentação em conversa com a Kainex8</div>
+</div>`;
 
 /* ---------- dados dos apps ---------- */
 const apps=[
  {id:'vinculom',st:'beta',n:'Vinculom',l:'V',c:'#E11D48',c2:'#9F1239',g:'pessoas',s:'Relacionamentos com segurança',
-  d:'App de encontros pensado para a segurança das mulheres. Toda conta passa por verificação de identidade com selfie.',
-  p:'mulheres e homens que querem conhecer pessoas novas com mais segurança.',
-  f:[['Verificação por selfie','A selfie é comparada com as fotos do perfil antes de a conta ser liberada.'],['Botão de pânico','Envia a localização real por GPS para contatos de confiança.'],['Check-in de encontro','Avisa automaticamente se a pessoa não confirmar que está bem no horário combinado.'],['Avaliação pós-encontro','Cada encontro pode ser avaliado, deixando a comunidade mais segura.'],['Modo Dupla','Para sair em dupla com uma amiga, com conversa em grupo.'],['Assistente Vic','Tira dúvidas sobre o app e sobre segurança a qualquer hora.']],
-  scr:{k:'Bem-vinda de volta',t:'Perfil verificado',v:'Ana, 27',s:'Selfie conferida · a 3 km',btn:'Ver perfil',h:'Sua segurança',rows:[['Check-in de encontro','Volta prevista às 22:00','Ativo','shield'],['Botão de pânico','GPS pronto para enviar','Pronto','map'],['Novo match','Lucas curtiu você','Agora','star']],tabs:[['home','Início'],['star','Matches'],['chat','Conversas'],['user','Perfil']]}},
+  d:'Para conhecer pessoas novas com tranquilidade.'},
  {id:'rito',st:'beta',n:'Rito',l:'R',c:'#B7791F',c2:'#7A4E0E',g:'negocios',s:'Barbearias',custom:'rito',
-  d:'Gestão de clientes para barbearias, por ordem de chegada ou hora marcada. Cada barbearia entra com a própria marca.',
-  p:'donos de barbearia e barbeiros que querem conhecer e trazer de volta os seus clientes.',
-  f:[['Fila ou hora marcada','Cada barbearia escolhe o próprio jeito de atender e os seus serviços.'],['Histórico de cada cliente','Quantas vezes cortou, há quanto tempo é cliente e há quanto tempo não aparece.'],['Mensagens prontas','Agradecimento, convite para voltar e parabéns no aniversário, enviados pelo número da barbearia.'],['Assistente Vicky','Entende o barbeiro por voz e responde por escrito, em todas as telas.'],['A marca da barbearia','Logo, nome e cores da barbearia dentro do app.'],['Totem ou QR Code','O próprio cliente entra na fila pelo tablet da barbearia ou pelo celular.']]},
+  d:'Para barbearias cuidarem melhor dos seus clientes.'},
  {id:'mana',st:'dev',n:'Mana',l:'M',c:'#C026D3',c2:'#86198F',g:'negocios',s:'Manicure e pedicure',custom:'mana',
-  d:'Agenda, finanças e uma agência de marketing com IA que melhora a foto da unha e monta posts e stories para a profissional.',
-  p:'manicures e pedicures que querem organizar a rotina e crescer no Instagram.',
-  f:[['Agenda e lembretes','Horários organizados e lembretes para as clientes.'],['Finanças','Quanto entrou, quanto saiu e quanto sobrou na semana.'],['Fotos com IA','A foto da unha tirada no celular fica com qualidade de estúdio.'],['Agência de marketing','Bio, posts, stories e mensagens personalizados a partir de perguntas simples.'],['Mentora Mana','Conversa, dá ideias de conteúdo e ensina técnica como um curso dentro do app.'],['Publicação direta','O que o app cria vai para o Instagram sem copiar e colar.']]},
+  d:'Para a rotina e o crescimento das profissionais de unhas.'},
  {id:'raio',st:'uso',n:'Raio',l:'R',c:'#F59E0B',c2:'#B45309',g:'negocios',s:'Análise de ponto comercial',custom:'raio',badge:'Usado pela Lav.me',
-  d:'Mostra onde vale a pena abrir um negócio ou franquia, com dados públicos reais de população, empresas e concorrência.',
-  p:'empreendedores e redes de franquia que precisam escolher bem onde abrir a próxima unidade.',
-  f:[['Nota do ponto','Uma nota de 0 a 100 para o endereço escolhido, com os motivos por trás dela.'],['Dados do Brasil inteiro','População, domicílios e perfil da região a partir de bases públicas como o IBGE.'],['Concorrência no mapa','Quem já está por perto, quem abriu e quem fechou.'],['Explorar bairro','Para quem ainda não escolheu o ramo: o que existe por perto e quem mora ali.'],['Mapa 3D','A região vista de perto, quadra por quadra.'],['Só dado real','Nenhum número inventado. O que é estimativa aparece com esse nome.']]},
+  d:'Para escolher com dados onde abrir um negócio.'},
  {id:'gabi-personal',st:'uso',n:'Gabi Personal',l:'G',c:'#C98A7A',c2:'#7A4A3F',g:'negocios',s:'Personal trainers',
-  d:'O app da personal: treino do dia com vídeo de cada exercício, agenda, pagamentos e lembretes que já vêm com a mensagem pronta para o aluno.',
-  p:'personal trainers que querem organizar alunos, treinos e cobranças em um lugar só, com a própria marca.',
-  f:[['Treino do dia com vídeo','O aluno abre o treino e vê cada exercício em vídeo, com as dicas da personal.'],['Lembretes com mensagem pronta','Aluno que não pagou, aluno sumido, ficha vencendo: a personal só toca em enviar.'],['Agenda com aviso','Uma hora antes de cada aluno, o app avisa.'],['Ficha do aluno','O aluno responde as perguntas de entrada e tudo chega para a personal.'],['Chat dentro do app','Aluno e personal conversam sem sair do app.'],['Controle de pagamentos','Cada aluno com o seu ciclo de pagamento, por Pix.']],
-  scr:{bg:'#0E0C0C',ink:'#F6ECE8',rb:'#1A1615',tl:'#2A2321',tc:'#8C7A74',tg:'#E3A898',k:'Bom dia, Gabi',t:'Próximo aluno',v:'Luana às 9:00',s:'Treino de pernas · daqui 1 hora',btn:'Ver agenda',h:'Lembretes de hoje',rows:[['João não pagou','Venceu ontem','Cobrar','coin'],['Ficha da Marina','Vence em 3 dias','Renovar','list'],['Pedro sumiu','8 dias sem treinar','Chamar','chat']],tabs:[['home','Painel'],['users','Alunos'],['cal','Agenda'],['list','Biblioteca']]}},
+  d:'Para personal trainers acompanharem os seus alunos.'},
  {id:'fitfaith',st:'beta',n:'FitFaith',l:'F',c:'#EA580C',c2:'#9A3412',g:'negocios',s:'Academias',
-  d:'O app da academia com a marca dela: treino montado pelo professor, vídeos dos exercícios, mural dos alunos e desafio do mês com medalhas.',
-  p:'academias de bairro e redes pequenas que ainda não têm app próprio.',
-  f:[['A marca da academia','Logo, cores e fotos de cada academia. O aluno sente que o app é dela.'],['Treino pelo professor','O professor monta e ajusta o treino de cada aluno pelo painel.'],['Vídeos dos exercícios','Os professores gravam uma vez e todo aluno aprende a técnica.'],['Mural da academia','Uma rede social só dos alunos, com fotos e treinos.'],['Desafio do mês','Medalhas para quem não falta ao próprio plano de treino.'],['Sem custo para a academia','O aluno assina o app e a academia recebe uma parte.']],
-  scr:{bg:'#0B0B0C',ink:'#F5F2EE',rb:'#17171A',tl:'#26262B',tc:'#7C7A76',tg:'#FB923C',k:'Sua academia',t:'Treino de hoje',v:'Peito e tríceps',s:'6 exercícios · 50 minutos',btn:'Começar treino',h:'Na academia',rows:[['Desafio de dezembro','12 de 14 treinos','Ouro','star'],['Mural','3 posts novos','Ver','img'],['Professor','Ajustou a sua carga','Novo','users']],tabs:[['home','Início'],['list','Treino'],['img','Mural'],['star','Desafio']]}},
+  d:'O app da academia, com a marca dela.'},
  {id:'agrointel',st:'uso',n:'AGROINTEL',l:'A',c:'#3F7D3A',c2:'#1F4D1C',g:'negocios',s:'Agronegócio',
-  d:'Plataforma para o agrônomo consultor: mapas de vigor por satélite e drone, solo, relatórios de visita e versão para cooperativas.',
-  p:'agrônomos consultores e cooperativas que atendem produtores rurais.',
-  f:[['Satélite','Mapas de vigor da lavoura (NDVI) para acompanhar cada talhão.'],['Drone','Planejamento do voo no app e montagem das fotos na nuvem.'],['Solo e visitas','Análises de solo e relatórios de visita organizados por fazenda.'],['Mentor Seu João','Recebe foto, vídeo e áudio do campo e responde na hora.'],['Escritório com IA','Contratos, documentos, gestão da consultoria e assistente fiscal.'],['Versão para cooperativas','Cada cooperativa com a sua marca e perfis para gerente, diretor e vendedor.']],
-  scr:{bg:'#FBFAF4',rb:'#F1EFE3',k:'Fazenda Santa Luzia',t:'Talhão 7 · Soja',v:'Vigor 0,78',s:'Satélite de 18 de novembro',btn:'Abrir mapa',h:'Hoje no campo',rows:[['Voo de drone','Amanhã às 7h','Drone','map'],['Análise de solo','Resultado disponível','Pronta','list'],['Seu João','Respondeu sua foto da folha','Novo','chat']],tabs:[['map','Mapas'],['list','Visitas'],['chat','Seu João'],['pen','Escritório']]}},
+  d:'Para o agrônomo consultor e as cooperativas.'},
  {id:'lance-gov',st:'dev',n:'Lance Gov',l:'L',c:'#0F766E',c2:'#134E4A',g:'negocios',s:'Licitações públicas',
-  d:'Análise de editais com IA para empresas e advogados. O Auditor do edital aponta erros antes da disputa.',
-  p:'empresas que disputam licitações e advogados que as assessoram.',
-  f:[['Auditor do edital','Aponta erros, exigências fora do comum e pontos de atenção no edital.'],['Análise com IA','Resume o edital e mostra o que importa para a sua empresa.'],['Prazos em dia','Datas de impugnação, esclarecimento e sessão em um só lugar.']],
-  scr:{k:'Pregão eletrônico 041/2026',t:'Auditor do edital',v:'3 pontos de atenção',s:'Leitura concluída',btn:'Ver relatório',h:'O que revisar',rows:[['Prazo de impugnação','Faltam 4 dias','Atenção','cal'],['Exigência de atestado','Possível restrição','Revisar','shield'],['Documentos','12 de 14 prontos','Em dia','list']],tabs:[['search','Editais'],['shield','Auditor'],['cal','Prazos'],['user','Conta']]}},
+  d:'Para empresas que participam de licitações.'},
  {id:'rastroon',st:'dev',n:'rastroon',l:'r',c:'#7C3AED',c2:'#4C1D95',g:'pessoas',s:'Família',
-  d:'Localização e segurança da família em tempo real, no celular dos pais e dos filhos, com mapa 3D.',
-  p:'famílias que querem saber que todos chegaram bem.',
-  f:[['Localização ao vivo','Veja onde cada pessoa da família está, no mapa.'],['Mapa 3D','A cidade vista de perto, com ruas e lugares.'],['Pensado para Android e iPhone','Feito para o celular dos pais e o dos filhos.']],
-  scr:{k:'Família Oliveira',t:'Agora',v:'Todos seguros',s:'Atualizado há 1 minuto',btn:'Abrir mapa',h:'Onde estão',rows:[['Miguel','Chegou na escola · 7:12','Escola','home'],['Sofia','Em casa','Casa','home'],['Paulo','A caminho do trabalho','No trajeto','map']],tg:'#5B21B6',tabs:[['map','Mapa'],['users','Família'],['shield','Alertas'],['gear','Ajustes']]}},
+  d:'Para a família saber que todos chegaram bem.'},
  {id:'caminho',st:'beta',n:'Caminho',l:'C',c:'#0284C7',c2:'#0C4A6E',g:'fe',s:'Fé',
-  d:'Conselheiro diário com IA baseado na Bíblia, para conversar e desabafar por voz e terminar cada conversa em oração.',
-  p:'quem quer uma vida com Deus mais próxima, com conversa e oração todos os dias.',
-  f:[['Conversa por voz','Fale e ouça com voz natural, ou converse por texto.'],['Lembra de você','O Conselheiro lembra das conversas e pergunta como você está.'],['Oração no final','Cada conversa termina com uma oração sobre o assunto.'],['Heróis da Fé','Converse com personagens da Bíblia em palavras simples.'],['Bíblia no app','Leitura e versículos sempre à mão.'],['Gratuito','Sem limite de conversas por dia.']],
-  scr:{bg:'#F5F9FD',rb:'#EAF2FA',k:'Boa noite',t:'Conversa de hoje',v:'Como foi o seu dia, Ana?',s:'Toque para falar',btn:'Conversar',h:'Para você',rows:[['Oração da noite','Salmo 4','Ouvir','chat'],['Heróis da Fé','Converse com Davi','Novo','users'],['Bíblia','Continue em João 14','Ler','list']],tabs:[['chat','Conversa'],['list','Bíblia'],['users','Heróis'],['user','Perfil']]}},
+  d:'Um conselheiro diário para a vida com Deus.'},
  {id:'aurea',st:'beta',n:'Áurea',l:'Á',c:'#A16207',c2:'#713F12',g:'fe',s:'Mentoria com IA',
-  d:'Onze mentores de IA, um para cada área da vida: negócios, finanças, casamento, espiritualidade, pais e filhos e mais.',
-  p:'quem quer orientação prática em várias áreas da vida, a qualquer hora.',
-  f:[['Onze mentores','Um mentor para cada área da vida, escolhido por abas.'],['Conversa por texto','Converse quando quiser, no seu ritmo.'],['Planos práticos','Cada conversa termina com passos claros para seguir.']],
-  scr:{bg:'#0F0D0A',ink:'#F5EEDF',rb:'#1A1712',tl:'#26221B',tc:'#7D7464',tg:'#E8C26A',k:'Seus mentores',t:'Mentor de Finanças',v:'Vamos montar seu plano?',s:'11 mentores disponíveis',btn:'Começar',h:'Áreas',rows:[['Negócios','Estratégia e vendas','Abrir','grow'],['Casamento','Conversa e convivência','Abrir','users'],['Pais e filhos','Educação em casa','Abrir','home']],tabs:[['users','Mentores'],['chat','Conversas'],['star','Planos'],['user','Perfil']]}}
+  d:'Mentoria para várias áreas da vida.'}
 ];
 const screen=a=>a.custom?SCREENS[a.custom]():gen(a);
 document.querySelectorAll('[data-screen]').forEach(el=>el.outerHTML=SCREENS[el.dataset.screen]());
@@ -209,7 +176,7 @@ const steps=[
 document.querySelectorAll('[data-proc]').forEach(el=>{el.innerHTML='<span class="trail" aria-hidden="true"><i></i></span>'+steps.map(s=>`<li><div class="dot" aria-hidden="true">${ic(s[0])}</div><div><h3>${s[1]}</h3><p>${s[2]}</p></div></li>`).join('')});
 const diffs=[
  ['talk','Tudo personalizado','Nada de pacote pronto. Cada projeto nasce de reuniões com o cliente e segue o jeito do seu negócio.'],
- ['bot','Inteligência artificial de verdade','Assistentes que conversam, orientam e trabalham pelo usuário, como a Vicky no Rito, a Mana na Mana e o Seu João no AGROINTEL.'],
+ ['bot','Inteligência artificial de verdade','Assistentes que conversam, orientam e trabalham pelo usuário dentro do app.'],
  ['star','A sua marca, não a nossa','Em apps como Rito e AGROINTEL, cada cliente entra com logo, nome e cores próprios.'],
  ['shield','Segurança desde o primeiro dia','Revisão da nossa equipe de desenvolvedores sênior, verificação de identidade onde faz sentido e dados de cada cliente protegidos e separados.']];
 document.getElementById('diff').innerHTML=diffs.map(d=>`<div class="box"><div class="ic">${ic(d[0])}</div><div><h3 style="margin-bottom:8px">${d[1]}</h3><p>${d[2]}</p></div></div>`).join('');
@@ -250,7 +217,7 @@ document.getElementById('fnav').innerHTML=[['inicio','Início'],['apps','Apps'],
 
 /* ---------- página de cada app ---------- */
 const lavme=`<div class="proof"><div class="lv"><svg width="200" height="200" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><circle cx="12" cy="13" r="5"/><circle cx="12" cy="13" r="2.4"/><path d="M7 5.5h2"/></svg><span>Na prática</span><b>Lav.me</b><span>Rede de lavanderias autosserviço</span></div>
- <div class="tx"><h3 style="font-size:24px">O Raio ajudou a Lav.me a escolher onde crescer</h3><p>A rede usa o Raio para comparar regiões, enxergar a concorrência e decidir com dados onde abrir as próximas unidades. O app nasceu desse trabalho e hoje atende qualquer segmento.</p></div></div>`;
+ <div class="tx"><h3 style="font-size:24px">O Raio ajudou a Lav.me a escolher onde crescer</h3><p>A rede usa o Raio para decidir com dados onde abrir as próximas unidades.</p></div></div>`;
 const appView=document.getElementById('v-app');
 function renderApp(a){
  appView.innerHTML=`<section class="band ahero" style="background:radial-gradient(800px 520px at 78% 45%,color-mix(in srgb,${a.c} 40%,transparent),transparent 65%),radial-gradient(900px 500px at 10% 100%,rgba(29,78,216,.14),transparent 60%),var(--bg)">
@@ -258,15 +225,13 @@ function renderApp(a){
    <a class="back" href="#apps">${ic('list',18)} Todos os apps</a>
    <div class="id"><div class="logo" style="background:linear-gradient(140deg,${a.c},${a.c2})">${a.l}</div><div><h1 class="reveal-words">${a.n}</h1><div class="seg">${a.s} ${stb(a)}</div></div></div>
    <p class="lead" style="font-size:18px">${a.d}</p>
-   <p class="for"><b>Para quem é:</b> ${a.p}</p>
    <div class="ctas"><a class="btn pri" href="#contato" data-want="${a.n}">Quero conhecer o ${a.n}</a></div>
-   <p class="note">Tela ilustrativa.</p>
+   ${a.custom?'<p class="note">Tela ilustrativa.</p>':''}
   </div>
   <div class="stage" data-w="300" data-h="560" aria-hidden="true"><div class="lift tilt-follow"><div class="rig" style="width:300px;height:560px"><div class="ph" style="left:25px;bottom:-30px"><div class="island"></div>${screen(a)}</div></div></div><div class="floor" style="background:radial-gradient(closest-side,color-mix(in srgb,${a.c} 55%,transparent),transparent)"></div></div>
  </div></section>
  <section class="band"><div class="wrap">
-  <h2 class="reveal-words">O que o ${a.n} faz</h2>
-  <div class="feats">${a.f.map(x=>`<div class="feat"><i style="background:${a.c};color:${a.c}"></i><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div>
+  <div class="talk"><div><h2 class="reveal-words">Quer conhecer o ${a.n} por dentro?</h2><p class="lead">Mostramos o app em uma conversa, com calma, e entendemos se ele faz sentido para você.</p></div><a class="btn pri" href="#contato" data-magnet>Marcar uma conversa</a></div>
   ${a.id==='raio'?lavme:''}
  </div></section>
  <section class="band" style="padding-top:0"><div class="wrap"><h3>Outros apps da Kainex8</h3>

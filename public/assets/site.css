@@ -202,7 +202,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,96px);align-items:center}
 .team .tx .lead{margin-top:22px}
 .team-photo{margin:0;position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow),inset 0 0 0 1px var(--line)}
-.team-photo img{width:100%;aspect-ratio:1000/1068;object-fit:cover;object-position:center 18%}
+.team-photo img{width:100%;height:auto;aspect-ratio:1000/1068;object-fit:cover;object-position:center 30%}
 .team-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(5,7,13,.85));pointer-events:none}
 .team-photo figcaption{position:absolute;left:22px;right:22px;bottom:18px;z-index:1;display:flex;justify-content:space-between;font:600 15px Inter,sans-serif;color:#fff}
 
@@ -447,3 +447,8 @@ body.dark{background:radial-gradient(700px 400px at 50% 40%,rgba(29,78,216,.3),t
 .caso-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
 .caso .wrap{position:relative}
 .caso-num div{background:rgba(12,18,34,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+/* página do app: convite para conversa */
+.talk{display:flex;justify-content:space-between;align-items:center;gap:24px 48px;flex-wrap:wrap;padding:clamp(26px,4vw,44px);border-radius:24px;background:linear-gradient(180deg,rgba(18,26,50,.9),rgba(10,15,30,.9));box-shadow:var(--shadow),inset 0 0 0 1px var(--line);margin-bottom:30px}
+.talk h2{font-size:clamp(26px,3vw,38px)}
+.talk .lead{margin-top:12px}
