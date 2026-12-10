@@ -127,7 +127,7 @@ const apps=[
   d:'Para escolher com dados onde abrir um negócio.'},
  {id:'gabi-personal',st:'uso',n:'Gabi Personal',l:'G',c:'#C98A7A',c2:'#7A4A3F',g:'negocios',s:'Personal trainers',
   d:'Para personal trainers acompanharem os seus alunos.'},
- {id:'fitfaith',st:'beta',n:'FitFaith',l:'F',c:'#EA580C',c2:'#9A3412',g:'negocios',s:'Academias',
+ {id:'fitfaith',st:'uso',n:'FitFaith',l:'F',c:'#EA580C',c2:'#9A3412',g:'negocios',s:'Academias',
   d:'O app da academia, com a marca dela.'},
  {id:'agrointel',st:'uso',n:'AGROINTEL',l:'A',c:'#3F7D3A',c2:'#1F4D1C',g:'negocios',s:'Agronegócio',
   d:'Para o agrônomo consultor e as cooperativas.'},
@@ -135,9 +135,9 @@ const apps=[
   d:'Para empresas que participam de licitações.'},
  {id:'rastroon',st:'dev',n:'rastroon',l:'r',c:'#7C3AED',c2:'#4C1D95',g:'pessoas',s:'Família',
   d:'Para a família saber que todos chegaram bem.'},
- {id:'caminho',st:'beta',n:'Caminho',l:'C',c:'#0284C7',c2:'#0C4A6E',g:'fe',s:'Fé',
+ {id:'caminho',st:'uso',n:'Caminho',l:'C',c:'#0284C7',c2:'#0C4A6E',g:'fe',s:'Fé',
   d:'Um conselheiro diário para a vida com Deus.'},
- {id:'aurea',st:'beta',n:'Áurea',l:'Á',c:'#A16207',c2:'#713F12',g:'fe',s:'Mentoria com IA',
+ {id:'aurea',st:'uso',n:'Áurea',l:'Á',c:'#A16207',c2:'#713F12',g:'fe',s:'Mentoria com IA',
   d:'Mentoria para várias áreas da vida.'}
 ];
 const screen=a=>a.custom?SCREENS[a.custom]():gen(a);
