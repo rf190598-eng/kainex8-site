@@ -127,7 +127,7 @@ const apps=[
   d:'Para escolher com dados onde abrir um negócio.'},
  {id:'gabi-personal',st:'uso',n:'Gabi Personal',l:'G',c:'#C98A7A',c2:'#7A4A3F',g:'empresas',s:'Personal trainer',caso:1,badge:'Caso de cliente',
   d:'A história de como a personal Gabi organizou alunos, treinos e avisos.'},
- {id:'fitfaith',st:'uso',n:'FitFaith',l:'F',c:'#EA580C',c2:'#9A3412',g:'empresas',s:'Academias',
+ {id:'fortarum',st:'uso',n:'Fortarum',l:'F',c:'#EA580C',c2:'#9A3412',g:'empresas',s:'Academias',
   d:'O app da academia, com a marca dela.'},
  {id:'agrointel',st:'uso',n:'AGROINTEL',l:'A',c:'#3F7D3A',c2:'#1F4D1C',g:'empresas',s:'Agronegócio',
   d:'Para o agrônomo consultor e as cooperativas.'},
@@ -276,7 +276,8 @@ const ro=new ResizeObserver(fit);ro.observe(document.body);
 /* ---------- abas ---------- */
 const tabs=[...document.querySelectorAll('.tabs a')];
 function route(){
- const h=(location.hash||'#inicio').slice(1);let view=h,tab=h;
+ const h=(location.hash||'#inicio').slice(1).replace(/^app-fitfaith$/,'app-fortarum'); /* link antigo (28/12/2026) */
+ let view=h,tab=h;
  if(h.startsWith('app-')){const a=apps.find(x=>'app-'+x.id===h);if(a){renderApp(a);view='app';tab='apps';document.title=a.n+' · Kainex8'}else{view='inicio';tab='inicio'}}
  else document.title='Kainex8 Soluções em Apps';
  if(!document.getElementById('v-'+view)){view='inicio';tab='inicio'}
